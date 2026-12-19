@@ -327,9 +327,57 @@ if (caption) {
                     }
                 }
             });
+
+            // deal the remaining items back out, left to right
+            layoutColumns(true);
         });
     });
 }
+
+// ── Columns that read left to right ─────────────────────────────────
+// Items are dealt in turn into fixed columns (1, 2, 3, 4, then 5 under 1…),
+// so an image loading late only pushes down the items below it in its own
+// column, instead of reflowing the whole page. The lightbox still steps
+// through the original HTML order, because galleryItems is unchanged.
+const gallery = document.querySelector('.gallery');
+let columnCount = 0;
+
+function getColumnCount() {
+    const n = parseInt(getComputedStyle(gallery).getPropertyValue('--cols'), 10);
+    return n > 0 ? n : 4;
+}
+
+function layoutColumns(force) {
+    if (!gallery) return;
+    const n = getColumnCount();
+    if (!force && n === columnCount) return;
+    columnCount = n;
+
+    const cols = Array.from({ length: n }, () => {
+        const col = document.createElement('div');
+        col.className = 'gallery-col';
+        return col;
+    });
+
+    let k = 0;
+    galleryItems.forEach(item => {
+        // hidden (filtered-out) items are parked in the first column
+        const col = item.style.display === 'none' ? cols[0] : cols[k++ % n];
+        col.appendChild(item);
+    });
+
+    gallery.querySelectorAll('.gallery-col').forEach(col => col.remove());
+    cols.forEach(col => gallery.appendChild(col));
+}
+
+layoutColumns(true);
+
+// re-deal only when the number of columns changes (e.g. 4 → 3 → 2)
+let resizeTimer;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => layoutColumns(false), 150);
+});
 
 // ── Back to top button ──────────────────────────────────────────────
 const backToTopBtn = document.getElementById('backToTop');
