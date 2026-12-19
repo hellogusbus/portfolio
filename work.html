@@ -87,9 +87,15 @@
 
     <style>
         /* Work page: matches the home and About pages */
-        :root { --page: #ffffff; --page-rgb: 255, 255, 255; }
-        body { background-color: var(--page); transition: background-color 0.4s ease; }
-        header { background-color: transparent; mix-blend-mode: multiply; }
+        :root {
+            --page: #ffffff; --page-rgb: 255, 255, 255;
+            --fg: #000000; --icon-filter: none; --header-blend: multiply;
+        }
+        body { background-color: var(--page); color: var(--fg); transition: background-color 0.4s ease; }
+        footer { color: var(--fg); }
+        /* black logo on light colours; on dark ones it is flipped to white and screened on */
+        header { background-color: transparent; mix-blend-mode: var(--header-blend); }
+        header img { filter: var(--icon-filter); }
 
 
         /* the filters become a line of words */
@@ -107,18 +113,18 @@
             padding: 2px 0;
             font-size: clamp(18px, 1.7vw, 26px);
             letter-spacing: -0.01em;
-            color: #333;
-            opacity: 0.45;
+            color: var(--fg);
+            opacity: 0.6;
             transition: opacity 0.2s;
         }
-        .sort-btn:hover { color: #333; opacity: 1; }
+        .sort-btn:hover { color: var(--fg); opacity: 1; }
         .sort-btn.active {
             opacity: 1;
             text-decoration: underline;
             text-decoration-thickness: 0.07em;
             text-underline-offset: 0.18em;
         }
-        .sort-btn:focus-visible { outline: 2px solid #333; outline-offset: 4px; }
+        .sort-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 
         /* the grid sits on the colour, with a thin gap */
         /* gallery.js deals the items into --cols columns, left to right,
@@ -143,10 +149,10 @@
             max-height: calc(100vh - 150px);
             box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
         }
-        .lightbox-arrow { color: #333; }
+        .lightbox-arrow { color: var(--fg); }
         .lightbox-caption {
             background: none;
-            color: #333;
+            color: var(--fg);
             font-size: clamp(14px, 1.15vw, 18px);
             letter-spacing: -0.01em;
             padding: 14px 20px 22px;
@@ -154,7 +160,7 @@
         .caption-text, .caption-credits { display: block; }
         .caption-credits { font-size: clamp(11px, 1vw, 15px); opacity: 0.7; margin-top: 4px; letter-spacing: 0; }
         .lightbox-subnav { background: none; }
-        .lightbox-subnav, .subnav-btn, .image-counter { color: #333; }
+        .lightbox-subnav, .subnav-btn, .image-counter { color: var(--fg); }
 
         @media (prefers-reduced-motion: reduce) {
             body { transition: none; }
@@ -447,17 +453,27 @@
     <script src="js/gallery.js" defer></script>
 
     <script>
-    // A pastel for each visit, and the next one each time the lightbox closes
+    // A bright colour for each visit, and the next one each time the lightbox closes.
+    // Each has the text colour (black or white) that reads best on it.
     document.addEventListener("DOMContentLoaded", () => {
-        const PASTELS = [
-            [255, 216, 228], [207, 232, 255], [253, 243, 181],
-            [213, 245, 227], [230, 220, 255], [255, 220, 199],
+        const COLOURS = [
+            { bg: [228, 32, 43],  fg: "#ffffff" },  // red
+            { bg: [255, 222, 0],  fg: "#000000" },  // yellow
+            { bg: [30, 79, 230],  fg: "#ffffff" },  // blue
+            { bg: [255, 122, 0],  fg: "#000000" },  // orange
+            { bg: [0, 166, 80],   fg: "#000000" },  // green
+            { bg: [122, 46, 232], fg: "#ffffff" },  // purple
         ];
-        let i = Math.floor(Math.random() * PASTELS.length);
+        const rootStyle = document.documentElement.style;
+        let i = Math.floor(Math.random() * COLOURS.length);
         const apply = () => {
-            const [r, g, b] = PASTELS[i];
-            document.documentElement.style.setProperty("--page", `rgb(${r}, ${g}, ${b})`);
-            document.documentElement.style.setProperty("--page-rgb", `${r}, ${g}, ${b}`);
+            const { bg: [r, g, b], fg } = COLOURS[i];
+            const light = fg === "#ffffff";
+            rootStyle.setProperty("--page", `rgb(${r}, ${g}, ${b})`);
+            rootStyle.setProperty("--page-rgb", `${r}, ${g}, ${b}`);
+            rootStyle.setProperty("--fg", fg);
+            rootStyle.setProperty("--icon-filter", light ? "invert(1)" : "none");
+            rootStyle.setProperty("--header-blend", light ? "screen" : "multiply");
         };
         apply();
         const lightbox = document.querySelector(".lightbox");
@@ -466,7 +482,7 @@
         new MutationObserver(() => {
             const nowOpen = lightbox.classList.contains("active");
             if (open && !nowOpen) {
-                i = (i + 1) % PASTELS.length;
+                i = (i + 1) % COLOURS.length;
                 apply();
             }
             open = nowOpen;
