@@ -123,11 +123,8 @@ function loadVideo(videoUrl) {
     }, 10);
     
     // Update caption
-    const item = galleryItems[currentIndex];
-    const captionText = item.querySelector('img').getAttribute('data-caption');
-    caption.textContent = captionText || '';
-    caption.style.display = captionText ? 'block' : 'none';
-    
+    setCaption(galleryItems[currentIndex]);
+
     // Hide sub-navigation for videos
     subNav.style.display = 'none';
 }
@@ -147,11 +144,8 @@ function loadNewImage(subIndex) {
     }, 10);
     
     // Update caption
-    const item = galleryItems[currentIndex];
-    const captionText = item.querySelector('img').getAttribute('data-caption');
-    caption.textContent = captionText || '';
-    caption.style.display = captionText ? 'block' : 'none';
-    
+    setCaption(galleryItems[currentIndex]);
+
     // Update sub-navigation
     if (currentImages.length > 1) {
         subNav.style.display = 'flex';
@@ -159,6 +153,34 @@ function loadNewImage(subIndex) {
     } else {
         subNav.style.display = 'none';
     }
+}
+
+// Caption from the item: its own description, then any credits underneath
+function setCaption(item) {
+    const text = item.getAttribute('data-caption') || '';
+    const credits = item.getAttribute('data-credits') || '';
+    caption.textContent = '';
+    if (text) {
+        const line = document.createElement('span');
+        line.className = 'caption-text';
+        line.textContent = text;
+        caption.appendChild(line);
+    }
+    if (credits) {
+        const line = document.createElement('span');
+        line.className = 'caption-credits';
+        line.textContent = credits;
+        caption.appendChild(line);
+    }
+    caption.style.display = text || credits ? 'block' : 'none';
+}
+
+// An item's categories, from data-category="Art Direction, Graphic Design"
+function getCategories(item) {
+    return (item.getAttribute('data-category') || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
 }
 
 // Open lightbox
@@ -275,16 +297,7 @@ if (dynamicFilters) {
     const categories = new Set();
     
     galleryItems.forEach(item => {
-        const img = item.querySelector('img');
-        const caption = img ? img.getAttribute('data-caption') : '';
-        
-if (caption) {
-    const parts = caption.split('&').map(s => s.split(',')[0].trim());
-    parts.forEach(part => {
-        if (part) categories.add(part);
-    });
-
-        }
+        getCategories(item).forEach(cat => categories.add(cat));
     });
     
     // Sort categories alphabetically
@@ -312,20 +325,8 @@ if (caption) {
             
             // Filter gallery items
             galleryItems.forEach(item => {
-                const img = item.querySelector('img');
-                const caption = img ? img.getAttribute('data-caption') : '';
-                
-                if (filter === 'all') {
-                    item.style.display = '';
-                } else {
-                    // Check if caption contains the filter category
-                    const parts = caption.split(/[&,]/).map(s => s.trim());
-                    if (parts.includes(filter)) {
-                        item.style.display = '';
-                    } else {
-                        item.style.display = 'none';
-                    }
-                }
+                const show = filter === 'all' || getCategories(item).includes(filter);
+                item.style.display = show ? '' : 'none';
             });
 
             // deal the remaining items back out, left to right
