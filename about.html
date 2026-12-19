@@ -14,7 +14,8 @@
 
     <style>
         /* About page: a short bio set large across the top, and a portrait you can throw */
-        body { transition: background-color 0.15s ease; overflow-x: hidden; }
+        :root { --bg: #ffffff; --fg: #000000; --icon-filter: none; --blend: multiply; }
+        body { background-color: var(--bg); color: var(--fg); transition: background-color 0.15s ease; overflow-x: hidden; }
         header { background-color: transparent; position: relative; z-index: 2; }
         .about-page {
             display: block;
@@ -27,11 +28,12 @@
             font-size: clamp(30px, 4.6vw, 72px);
             line-height: 1.08;
             letter-spacing: -0.025em;
-            color: #333;
+            color: var(--fg);
             text-wrap: pretty;
         }
         .about-bio p:last-child { margin-bottom: 0; }
         .about-bio a {
+            color: inherit;
             text-decoration: underline;
             text-decoration-thickness: 0.06em;
             text-underline-offset: 0.12em;
@@ -42,9 +44,12 @@
             position: relative;
             z-index: 2;
         }
-        /* the icons have white backgrounds; multiply lets the page colour show through them */
+        /* the icons have white backgrounds; multiply lets the page colour show through them.
+           On the dark colours they are flipped to white-on-black and screened on instead. */
         header,
-        .about-page .contact-icons { mix-blend-mode: multiply; }
+        .about-page .contact-icons { mix-blend-mode: var(--blend); }
+        header img,
+        .about-page .contact-icons img { filter: var(--icon-filter); }
         .ball {
             --d: clamp(110px, 15vw, 210px);
             position: fixed;
@@ -120,7 +125,16 @@
         const el = document.querySelector(".ball");
         const spin = el.querySelector(".spin");
         const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-        const THEMES = ["#ffffff", "#ffd8e4", "#cfe8ff", "#fdf3b5", "#d5f5e3", "#e6dcff", "#ffdcc7"];
+        // bright primaries and secondaries, each with the text colour that reads best on it
+        const THEMES = [
+            { bg: "#ffffff", fg: "#000000" },
+            { bg: "#e4202b", fg: "#ffffff" },   // red
+            { bg: "#ffde00", fg: "#000000" },   // yellow
+            { bg: "#1e4fe6", fg: "#ffffff" },   // blue
+            { bg: "#ff7a00", fg: "#000000" },   // orange
+            { bg: "#00a650", fg: "#000000" },   // green
+            { bg: "#7a2ee8", fg: "#ffffff" },   // purple
+        ];
         const GRAVITY = 1500, SUBSTEPS = 4, WALL_K = 1100, WALL_C = 9, FRICTION = 0.3;
 
         let W = innerWidth, H = innerHeight, R = el.offsetWidth / 2;
@@ -133,7 +147,12 @@
         const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
         function nextTheme() {
             theme = (theme + 1) % THEMES.length;
-            document.body.style.backgroundColor = THEMES[theme];
+            const { bg, fg } = THEMES[theme], light = fg === "#ffffff";
+            const root = document.documentElement.style;
+            root.setProperty("--bg", bg);
+            root.setProperty("--fg", fg);
+            root.setProperty("--icon-filter", light ? "invert(1)" : "none");
+            root.setProperty("--blend", light ? "screen" : "multiply");
         }
 
         /* sound */
