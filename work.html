@@ -1,90 +1,100 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Basic Meta Tags -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About - Angus McBryde</title>
-    <link rel="stylesheet" href="css/style.css">
-
-        <!-- Favicon -->
-    <link rel="icon" type="image/ico" sizes="32x32" href="/favicon-32x32.ico">
-    <link rel="icon" type="image/ico" sizes="16x16" href="/favicon-16x16.ico">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    
+    <!-- SEO Meta Tags -->
+    <title>Work - Angus McBryde</title>
+    <meta name="description" content="Angus McBryde is a graphic designer and Marketing guy specializing in album artwork, concert posters, and brand identity. View portfolio of work for musicians and cultural events.">
+    <meta name="keywords" content="Angus McBryde, graphic designer, visual artist, album artwork, concert posters, music design, brand identity, New Zealand designer">
+    <meta name="author" content="Angus McBryde">
+    <meta name="robots" content="index, follow">
+    <meta name="googlebot" content="index, follow">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://www.angusmcbry.de/work.html">
+    
+    <!-- Open Graph Meta Tags (Facebook, LinkedIn) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Angus McBryde - Graphic Designer & Visual Artist Portfolio">
+    <meta property="og:description" content="Explore the creative portfolio of Angus McBryde - graphic design, album artwork, and concert posters for musicians and cultural events.">
+    <meta property="og:url" content="https://www.angusmcbry.de/work.html">
+    <meta property="og:site_name" content="Angus McBryde Portfolio">
+    <meta property="og:image" content="https://www.angusmcbry.de/images/og-image.webp">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_GB">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Angus McBryde - Graphic Designer & Visual Artist Portfolio">
+    <meta name="twitter:description" content="Explore the creative portfolio of Angus McBryde - graphic design, album artwork, and concert posters.">
+    <meta name="twitter:image" content="https://www.angusmcbry.de/images/twitter-card.webp">
+    <meta name="twitter:creator" content="@angus_jamess">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/webp" sizes="32x32" href="/favicon-32x32.webp">
+    <link rel="icon" type="image/webp" sizes="16x16" href="/favicon-16x16.webp">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.webp">
     
+    <!-- Stylesheets - Optimized Loading -->
+    <link rel="preload" href="css/style.css" as="style">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/seo-accessibility.css" media="print" onload="this.media='all'">
+    
+    <!-- Preconnect for Performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Angus McBryde",
+        "jobTitle": "Graphic Designer & Visual Artist",
+        "url": "https://www.angusmcbry.de",
+        "image": "https://www.angusmcbry.de/images/logo.webp",
+        "sameAs": [
+            "https://www.linkedin.com/in/angusmcbryde/",
+            "https://www.behance.net/angus-mcbryde"
+        ],
+        "worksFor": {
+            "@type": "Organization",
+            "name": "Freelance"
+        },
+        "knowsAbout": ["Graphic Design", "Album Artwork", "Concert Posters", "Brand Identity", "Visual Arts"],
+        "description": "Graphic designer and visual artist specializing in album artwork, concert posters, and brand identity for musicians and cultural events."
+    }
+    </script>
+    
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Angus McBryde Portfolio",
+        "url": "https://www.angusmcbry.de",
+        "description": "Portfolio website showcasing graphic design and visual art work",
+        "creator": {
+            "@type": "Person",
+            "name": "Angus McBryde"
+        }
+    }
+    </script>
 
     <style>
-        /* About page: a short bio set large across the top, and a portrait you can throw */
-        :root { --bg: #ffffff; --fg: #000000; --icon-filter: none; --blend: multiply; }
-        body { background-color: var(--bg); color: var(--fg); transition: background-color 0.15s ease; overflow-x: hidden; }
-        header { background-color: transparent; position: relative; z-index: 2; }
-        .about-page {
-            display: block;
-            max-width: none;
-            padding: 48px 40px 56px;
+        /* Work page: matches the home and About pages */
+        :root {
+            --page: #ffffff; --page-rgb: 255, 255, 255;
+            --fg: #000000; --icon-filter: none; --header-blend: multiply;
         }
-        .about-bio p {
-            max-width: 22em;
-            margin: 0 0 0.5em;
-            font-size: clamp(30px, 4.6vw, 72px);
-            line-height: 1.08;
-            letter-spacing: -0.025em;
-            color: var(--fg);
-            text-wrap: pretty;
-        }
-        .about-bio p:last-child { margin-bottom: 0; }
-        .about-bio a {
-            color: inherit;
-            text-decoration: underline;
-            text-decoration-thickness: 0.06em;
-            text-underline-offset: 0.12em;
-        }
-        .about-page .contact-icons {
-            justify-content: center;
-            margin-top: 56px;
-            position: relative;
-            z-index: 2;
-        }
-        /* the icons have white backgrounds; multiply lets the page colour show through them.
-           On the dark colours they are flipped to white-on-black and screened on instead. */
-        header,
-        .about-page .contact-icons { mix-blend-mode: var(--blend); }
-        header img,
-        .about-page .contact-icons img { filter: var(--icon-filter); }
-        .ball {
-            --d: clamp(110px, 15vw, 210px);
-            position: fixed;
-            left: 0;
-            top: 0;
-            width: var(--d);
-            height: var(--d);
-            margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
-            border-radius: 50%;
-            overflow: hidden;
-            z-index: 5;
-            cursor: grab;
-            touch-action: none;
-            -webkit-user-select: none;
-            user-select: none;
-            will-change: transform;
-            visibility: hidden;
-        }
-        .ball.ready { visibility: visible; }
-        .ball.dragging { cursor: grabbing; }
-        .ball .spin { position: absolute; inset: 0; }
-        .ball img {
-            position: absolute;
-            width: 145%;
-            max-width: none;
-            height: auto;
-            left: -27.5%;
-            top: -10%;
-            pointer-events: none;
-            -webkit-user-drag: none;
-        }
-        @media (max-width: 768px) {
-            .about-page { padding: 28px 20px 40px; }
-            .about-page .contact-icons { margin-top: 40px; }
-        }
+        body { background-color: var(--page); color: var(--fg); transition: background-color 0.4s ease; }
+        /* no rule above the copyright line (style.css draws one) */
+        footer { color: var(--fg); border: 0; box-shadow: none; }
+        .gallery { border-bottom: 0; }
 
         /* home link: a small wobbling blob, like the one on the homepage */
         .home-blob { display: block; width: 52px; height: 52px; overflow: visible; color: var(--fg); }
@@ -96,228 +106,358 @@
             stroke-dasharray: 5 2.6 2 2.6 7 2.6 3 4.5;
         }
         a:hover > .home-blob path, a:focus-visible > .home-blob path { stroke-width: 3; }
+        /* black logo on light colours; on dark ones it is flipped to white and screened on */
+        header { background-color: transparent; mix-blend-mode: var(--header-blend); }
+        header img { filter: var(--icon-filter); }
+
+
+        /* the filters become a line of words */
+        .sort-controls { text-align: left; padding: 40px 40px 0; margin-bottom: 36px; }
+        .filter-toggle-btn { display: none; }
+        .filter-buttons,
+        .filter-buttons.collapsed {
+            justify-content: flex-start;
+            gap: 4px 22px;
+            margin-top: 0;
+            max-height: none;
+        }
+        #dynamicFilters { display: contents; }
+        .sort-btn {
+            padding: 2px 0;
+            font-size: clamp(18px, 1.7vw, 26px);
+            letter-spacing: -0.01em;
+            color: var(--fg);
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        .sort-btn:hover { color: var(--fg); opacity: 1; }
+        .sort-btn.active {
+            opacity: 1;
+            text-decoration: underline;
+            text-decoration-thickness: 0.07em;
+            text-underline-offset: 0.18em;
+        }
+        .sort-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+
+        /* the grid sits on the colour, with a thin gap */
+        /* gallery.js deals the items into --cols columns, left to right,
+           so a picture loading only moves things below it in its own column */
+        .gallery {
+            --cols: 4;
+            padding: 0 40px 56px;
+            columns: auto;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .gallery-col { flex: 1 1 0; min-width: 0; }
+        .gallery-item { margin-bottom: 10px; break-inside: auto; }
+        @media (max-width: 1100px) { .gallery { --cols: 3; } }
+
+        /* the lightbox takes the page colour */
+        .lightbox { background-color: rgba(var(--page-rgb), 0.95); }
+        .lightbox-image-container img,
+        .lightbox-image-container iframe {
+            max-width: 86vw;
+            max-height: calc(100vh - 150px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+        }
+        .lightbox-arrow { color: var(--fg); }
+        .lightbox-caption {
+            background: none;
+            color: var(--fg);
+            font-size: clamp(14px, 1.15vw, 18px);
+            letter-spacing: -0.01em;
+            padding: 14px 20px 22px;
+        }
+        .caption-text, .caption-credits { display: block; }
+        .caption-credits { font-size: clamp(11px, 1vw, 15px); opacity: 0.7; margin-top: 4px; letter-spacing: 0; }
+        .lightbox-subnav { background: none; }
+        .lightbox-subnav, .subnav-btn, .image-counter { color: var(--fg); }
+
+        @media (prefers-reduced-motion: reduce) {
+            body { transition: none; }
+        }
+
+        @media (max-width: 768px) {
+            .sort-controls { padding: 24px 20px 0; margin-bottom: 28px; }
+            .gallery { --cols: 1; padding: 0 20px 40px; gap: 8px; }
+            .gallery-item { margin-bottom: 8px; }
+        }
     </style>
 </head>
 <body>
-    <header>
-        <h1><a href="/" aria-label="Angus McBryde Home"><svg class="home-blob" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d=""/></svg></a></h1>
-        <nav class="menu">
-            <a href="work.html">
-                <img src="images/icon-work.webp" alt="Work">
+    
+    <!-- Header with improved semantic structure -->
+    <header role="banner">
+        <h1>
+            <a href="/" aria-label="Angus McBryde Home">
+                <svg class="home-blob" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d=""/></svg>
+            </a>
+        </h1>
+        <nav class="menu" role="navigation" aria-label="Main navigation">
+            <a href="about" aria-label="About Angus McBryde">
+                <img src="images/icon-about.webp" alt="About" width="40" height="40">
             </a>
         </nav>
     </header>
 
-    <main class="about-page">
-        <section class="about-bio">
-            <p>I work at <a href="https://bandonthewall.org" target="_blank" rel="noopener">Band on the Wall</a>, a music venue and promoter, where I spend much of my time thinking about design, music, culture and how to bring interesting things into the world.</p>
-        </section>
-
-        <nav class="menu contact-icons" aria-label="More">
-            <a href="mailto:hello.angus@pm.me">
-                <img src="images/icon-contact.webp" alt="email">
-            </a> 
-          <a href="music.html">
-                <img src="images/icon-music2.webp" alt="Music">
-            </a>
-            <a href="https://www.linkedin.com/in/angusmcbryde/" target="_blank">
-                <img src="images/icon-linkedin.webp" alt="LinkedIn">
-            </a>
-        </nav>
-    </main>
-
-
-    <div class="ball" role="img" aria-label="Illustrated portrait of Angus McBryde">
-        <div class="spin"><img src="images/portrait.webp" alt=""></div>
+    <!-- Sort Controls -->
+    <div class="sort-controls">
+        <button id="filterToggle" class="filter-toggle-btn">Filters ▼</button>
+        <div id="filterButtons" class="filter-buttons" role="group" aria-label="Filter work">
+            <button class="sort-btn active" data-filter="all">All</button>
+            <div id="dynamicFilters"></div>
+        </div>
     </div>
 
+     <!-- Main Content with semantic structure -->
+    <main class="gallery" role="main" aria-label="Portfolio Gallery">
+        <h2 class="visually-hidden">Portfolio Gallery</h2>
+
+        <article class="gallery-item" data-category="Digital Product Design" data-caption="Nadia Reid website design">
+            <img src="images/NR_web.jpg" alt="web design" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Digital Product Design" data-caption="Band on the Wall app design">
+            <img src="images/botw-app.jpg" alt="app design" width="723" height="1024" loading="lazy">
+        </article>
+       
+        <article class="gallery-item" data-category="Graphic Design" data-caption="World of Song album design" data-credits="Illustration by Mariam Tafsiri" data-images='["images/WOM_vinyl_front_mock.webp", "images/WOM_vinyl_back.webp"]'>
+            <img src="images/WOM_vinyl_front_mock.webp" alt="record-cover" width="723" height="1024" loading="lazy">
+        </article>
+       
+        <article class="gallery-item" data-category="Art Direction" data-caption="Asta Rangu press shot" data-credits="Photography by Alex Lovell-Smith">
+            <img src="images/Asta_pressshot.webp" alt="Asta Press Shot - Music Photography" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Composite" data-caption="Force of Nature show artwork" data-images='["images/work3.webp", "images/Force_ofNature_AAF_Ticketmaster_HighResArtwork_2426x1365.webp"]'>
+            <img src="images/work3.webp" alt="AAF2023" width="723" height="1024" loading="lazy">
+        </article>
+
+        <article class="gallery-item" data-category="Graphic Design" data-caption="Nadia Reid tour poster design" data-credits="Photography by Si Moore">
+        <img src="images/NR_large.webp" alt="NR Album Artwork" width="723" height="1024" loading="lazy">
+        </article>
+                
+        <article class="gallery-item" data-category="Graphic Design, Branding" data-caption="Arcade Theatre Company brand">
+            <img src="images/ArcadeMotionLogo2.gif" alt="Arcade Motion Animated Logo Design" width="723" height="1024" loading="lazy">
+        </article>
+
+        <article class="gallery-item" data-category="Illustration, Graphic Design" data-caption="Males v Thundercub gig poster">
+        <img src="images/Males_Thundercub_Web_large.webp" alt="Males Thundercub Web Design" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Art Direction, Graphic Design" data-caption="The Bald Soprano show poster">
+            <img src="images/TBS_Large-1-723x1024.webp" alt="TBS Design Project" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Art Direction, Graphic Design" data-caption="Lemons x5 show poster">
+            <img src="images/2_Lemons_Large-723x1024.webp" alt="Lemons Lemons Lemons Theatre Poster" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Art Direction, Graphic Design" data-caption="Me and My Sister show poster">
+            <img src="images/3_Sister_Large-723x1024.webp" alt="Sister Theatre Production Poster" width="723" height="1024" loading="lazy">
+        </article>
+
+        <article class="gallery-item" data-category="Graphic Design" data-caption="Airplay theatre poster">
+            <img src="images/3_1.webp" alt="DAF18 Airplay" width="723" height="1024" loading="lazy">
+        </article>
+
+        <article class="gallery-item" data-category="Graphic Design, Branding" data-caption="Angelfish Records branding">
+            <img src="images/angelfishrecords.gif" alt="record company logo" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design" data-caption="Asta Rangu & Males tour poster">
+            <img src="images/2021_Asta_Males_Tour.webp" alt="Asta Males Tour 2021 Poster" width="723" height="1024" loading="lazy">
+        </article>
+                        
+        <article class="gallery-item" data-category="Art Direction, Graphic Design" data-caption="Fold theatre poster">
+            <img src="images/Fold_large.webp" alt="Fold Design Project" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Art Direction, Graphic Design" data-caption="Attila the Hun theatre poster">
+            <img src="images/Attila_Large-723x1024.webp" alt="Attila Theatre Poster Design" width="723" height="1024" loading="lazy">
+        </article>
+                
+        <article class="gallery-item" data-category="Art Direction, Graphic Design" data-caption="The Lieutenant of Inishmore theatre poster">
+            <img src="images/TLol_Large-723x1024.webp" alt="TLol Design Project" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design" data-caption="Dunedin Arts Festival programme design" data-images='["images/2021-DAF.webp", "images/2021-DAF_spread1.webp"]'>
+            <img src="images/2021-DAF.webp" alt="DAF 2021 Festival Design" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design" data-caption="Dunedin Arts Festival programme design" data-images='["images/2022-DAF_crop.webp", "images/2022-DAF_spread1.webp", "images/2022-DAF_spread2.webp"]'>
+            <img src="images/2022-DAF_crop.webp" alt="DAF 2022 Festival Design" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Art Direction, Graphic Design" data-caption="Asta Rangu album cover design" data-images='["images/AR_ENTRTNMNT_cover_CD_1.webp", "images/asta_back.webp"]'>
+            <img src="images/AR_ENTRTNMNT_cover_CD_1.webp" alt="AR Entertainment Album Cover Design" width="723" height="1024" loading="lazy">
+        </article>
+
+        <article class="gallery-item" data-category="Graphic Design" data-caption="Band on the Wall summer campaign">
+            <img src="images/botw_es.webp" alt="BOTW Summer campaign" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Art Direction, Graphic Design" data-caption="Bare theatre poster">
+            <img src="images/bareposter.webp" alt="Bare Theatre Poster Design" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Illustration, Graphic Design" data-caption="Benedict Cumberbatch must Die show poster">
+            <img src="images/BCMD_large1.webp" alt="BCMD Brand Design" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design" data-caption="Nadia Reid lyric book design" data-credits="Illustration by James Albon" data-images='["images/Canons_Mockup.webp", "images/Canons_title_spread.webp", "images/Canons_lyric_spread.webp"]'>
+            <img src="images/Canons_Mockup.webp" alt="Canons Brand Mockup Design" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design, Branding" data-caption="Dunedin Arts Festival brand">
+            <img src="images/DAF_1.gif" alt="DAF Animated Design" width="723" height="1024" loading="lazy">
+        </article>
+
+        <article class="gallery-item" data-category="Art Direction, Graphic Design" data-caption="Glocknid theatre poster">
+            <img src="images/Glocknid_Large.webp" alt="Glocknid Design Project" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design" data-caption="Harlequeen theatre poster">
+            <img src="images/Harlequeen_Dunedin_A3.webp" alt="Harlequeen Dunedin Theatre Poster" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design, Branding" data-caption="Brand design">
+            <img src="images/IFAAO_logo_options.webp" alt="IFAAO Logo Design Options" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Art Direction, Graphic Design" data-caption="Now. Hear. This. show poster">
+            <img src="images/imasdfsdge-asset.webp" alt="Design Asset" width="723" height="1024" loading="lazy">
+        </article>
+
+        <article class="gallery-item" data-category="Illustration" data-caption="Self portrait">
+            <img src="images/Angus_sketch2.webp" alt="sketh" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Illustration" data-caption="Innovation Centre illustration">
+            <img src="images/Innovation-Centre-682x1024_1.webp" alt="Innovation Centre Brand Design" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Illustration, Graphic Design" data-caption="Jeeves & Wooster theatre poster">
+            <img src="images/J_W_Large.webp" alt="J W Design Project" width="723" height="1024" loading="lazy">
+        </article>
+
+        <article class="gallery-item" data-category="Graphic Design" data-caption="Asta Rangu T-shirt">
+            <img src="images/asta_tshirt.webp" alt="Asta Tshirt" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design, Branding" data-caption="Keewai brand">
+            <img src="images/Keewai-BizCards.webp" alt="Keewai Business Cards Design" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design" data-caption="Kiri Te Kanawa show poster">
+            <img src="images/kiri_web.webp" alt="Kiri Web Design" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design, Branding" data-caption="The Label brand refresh">
+            <img src="images/Label_Logo_2018_Final_Large_1.gif" alt="Record Label Logo Design 2018" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Composite, Illustration" data-caption="Males gig poster">
+            <img src="images/Males_Poster.webp" alt="Males Concert Poster Design" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Illustration, Graphic Design" data-caption="Nadia Reid merch">
+            <img src="images/NR_NEW_Tote_gif.gif" alt="NR Tote Bag Design Animation" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design" data-caption="Nadia Reid Christmas show poster">
+            <img src="images/NR_Xmas_2019_Poster.webp" alt="NR Christmas 2019 Concert Poster" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Illustration, Graphic Design" data-caption="Pupil Zero show poster">
+            <img src="images/pupilzero_large.webp" alt="Pupil Zero Design Project" width="723" height="1024" loading="lazy">
+        </article>
+
+        <article class="gallery-item" data-category="Graphic Design, Branding" data-caption="Wellsouth branding">
+            <img src="images/Screen+Shot+2019-12-05+at+7.05.54+AM.webp" alt="Design Screenshot 2019" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Art Direction" data-caption="OK! Crazy Fiction Lady EP cover art">
+            <img src="images/Screen+Shot+2020-04-28+at+8.34.11+AM.webp" alt="Album cover" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design, Branding" data-caption="Dunedin Arts Festival 2018 event identity" data-images='["images/daf_18_wordmark.webp", "images/Screen+Shot+2020-05-07+at+4.14.30+PM.webp", "images/artsfest_18_brand.webp", "images/artsfest_18_pages2.webp", "images/artsfest_18_pages1.webp"]'>
+            <img src="images/daf_18_wordmark.webp" alt="Design Screenshot May 2020" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design" data-caption="SJD album design" data-images='["images/SJD_MKUP.webp", "images/SJD_MKUP+BK.webp"]'>
+            <img src="images/SJD_MKUP.webp" alt="SJD Album Mockup Design" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design, Branding" data-caption="Slow Time Records logo">
+            <img src="images/SlowTime_1.webp" alt="Slow Time Logo" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Art Direction, Graphic Design" data-caption="The Flick theatre poster" data-images='["images/The_Flick_A3_Screen.webp", "images/flick_full.webp", "images/Flick_billboard.webp"]'>
+            <img src="images/The_Flick_A3_Screen.webp" alt="The Flick Theatre Poster" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Graphic Design" data-caption="Tiny Ruins album design" data-credits="Painting by Christiane Shortal" data-images='["images/tinyruins-front.webp", "images/TinyRuins-Ceremony-back.webp"]'>
+            <img src="images/tiny_pack.webp" alt="Tiny Ruins Ceremony Album Artwork" width="723" height="1024" loading="lazy">
+        </article>
+
+        <article class="gallery-item" data-category="Graphic Design" data-caption="What is this, Women's Hour? show poster">
+            <img src="images/WITWH_large.webp" alt="WITWH Design Project" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Illustration" data-caption="Self portrait 2015">
+            <img src="images/work1.webp" alt="Graphic Design Portfolio Work 1" width="723" height="1024" loading="lazy">
+        </article>
+        
+        <article class="gallery-item" data-category="Art Direction, Graphic Design" data-caption="I Dream/Clear Lake single artwork">
+            <img src="images/work2.webp" alt="Graphic Design Portfolio Work 2" width="723" height="1024" loading="lazy">
+        </article>
+    </main>
+    
+    <!-- Footer for additional SEO -->
+    <footer role="contentinfo">
+        <p>&copy; 2027 Angus McBryde. All rights reserved.</p>
+    </footer>
+    <script src="js/gallery.js" defer></script>
+
     <script>
-    (() => {
-        const el = document.querySelector(".ball");
-        const spin = el.querySelector(".spin");
-        const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-        // bright primaries and secondaries, each with the text colour that reads best on it
-        const THEMES = [
-            { bg: "#ffffff", fg: "#000000" },
-            { bg: "#e4202b", fg: "#ffffff" },   // red
-            { bg: "#ffde00", fg: "#000000" },   // yellow
-            { bg: "#1e4fe6", fg: "#ffffff" },   // blue
-            { bg: "#ff7a00", fg: "#000000" },   // orange
-            { bg: "#00a650", fg: "#000000" },   // green
-            { bg: "#7a2ee8", fg: "#ffffff" },   // purple
+    // A bright colour for each visit, and the next one each time the lightbox closes.
+    // Each has the text colour (black or white) that reads best on it.
+    document.addEventListener("DOMContentLoaded", () => {
+        const COLOURS = [
+            { bg: [228, 32, 43],  fg: "#ffffff" },  // red
+            { bg: [255, 222, 0],  fg: "#000000" },  // yellow
+            { bg: [30, 79, 230],  fg: "#ffffff" },  // blue
+            { bg: [255, 122, 0],  fg: "#000000" },  // orange
+            { bg: [0, 166, 80],   fg: "#000000" },  // green
+            { bg: [122, 46, 232], fg: "#ffffff" },  // purple
         ];
-        const GRAVITY = 1500, SUBSTEPS = 4, WALL_K = 1100, WALL_C = 9, FRICTION = 0.3;
-
-        let W = innerWidth, H = innerHeight, R = el.offsetWidth / 2;
-        let I = 0.5 * R * R;
-        const b = { x: W * 0.72, y: H * 0.35, vx: 0, vy: 0, a: 0, w: 0, dir: Math.random() < 0.5 ? -1 : 1, lastRepel: 0 };
-        const press = { l: 0, r: 0, t: 0, b: 0 }, touching = {};
-        let theme = 0, drag = null, floor = false, side = 0, last = 0;
-        const pointer = { x: 0, y: 0, t: 0 };
-
-        const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
-        function nextTheme() {
-            theme = (theme + 1) % THEMES.length;
-            const { bg, fg } = THEMES[theme], light = fg === "#ffffff";
-            const root = document.documentElement.style;
-            root.setProperty("--bg", bg);
-            root.setProperty("--fg", fg);
-            root.setProperty("--icon-filter", light ? "invert(1)" : "none");
-            root.setProperty("--blend", light ? "screen" : "multiply");
-        }
-
-        /* sound */
-        let ac = null, lastThud = 0;
-        function armAudio() {
-            if (!ac) {
-                const C = window.AudioContext || window.webkitAudioContext;
-                if (!C) return;
-                try { ac = new C(); } catch { return; }
-            }
-            if (ac.state !== "running") ac.resume().catch(() => {});
-        }
-        function thud(speed) {
-            if (!ac || ac.state !== "running") return;
-            const now = performance.now();
-            if (now - lastThud < 40) return;
-            lastThud = now;
-            const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-            o.frequency.setValueAtTime(240, t);
-            o.frequency.exponentialRampToValueAtTime(80, t + 0.1);
-            g.gain.setValueAtTime(Math.min(0.24, 0.04 + speed / 8000), t);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-            o.connect(g).connect(ac.destination);
-            o.start(t); o.stop(t + 0.13);
-        }
-
-        /* physics: a heavy, springy ball */
-        function impulse(rx, ry, jx, jy) {
-            b.vx += jx; b.vy += jy;
-            b.w += (rx * jy - ry * jx) / I;
-        }
-        function walls(dt, impacts) {
-            const sides = [
-                ["l", R - b.x, 1, 0],
-                ["r", b.x + R - W, -1, 0],
-                ["t", R - b.y, 0, 1],
-                ["b", b.y + R - H, 0, -1],
-            ];
-            const maxPen = R * 0.5;
-            for (const [key, pen, nx, ny] of sides) {
-                press[key] = clamp(pen, 0, maxPen);
-                if (pen <= 0) { touching[key] = false; continue; }
-                if (key === "b") floor = true;
-                if (key === "l") side = -1;
-                if (key === "r") side = 1;
-                const rx = -nx * R, ry = -ny * R;
-                const vn = (b.vx - b.w * ry) * nx + (b.vy + b.w * rx) * ny;
-                if (!touching[key]) {
-                    touching[key] = true;
-                    if (-vn > 220) impacts.push(-vn);
-                }
-                const jn = Math.max(0, WALL_K * pen - WALL_C * vn) * dt;
-                impulse(rx, ry, jn * nx, jn * ny);
-                const tx = -ny, ty = nx;
-                const vt = (b.vx - b.w * ry) * tx + (b.vy + b.w * rx) * ty;
-                const rt = rx * ty - ry * tx;
-                const jt = clamp(-vt / (1 + (rt * rt) / I), -FRICTION * jn, FRICTION * jn);
-                impulse(rx, ry, jt * tx, jt * ty);
-                if (pen > maxPen) {
-                    b.x += nx * (pen - maxPen);
-                    b.y += ny * (pen - maxPen);
-                    const v = b.vx * nx + b.vy * ny;
-                    if (v < 0) { b.vx -= v * nx; b.vy -= v * ny; }
-                }
-            }
-        }
-        function dragStep(dt) {
-            const c = Math.cos(b.a), s = Math.sin(b.a);
-            const rx = c * drag.lx - s * drag.ly, ry = s * drag.lx + c * drag.ly;
-            const px = b.x + rx, py = b.y + ry;
-            const vpx = b.vx - b.w * ry, vpy = b.vy + b.w * rx;
-            const k = 0.25 / dt;
-            const dvx = (pointer.x - px) * k - vpx, dvy = (pointer.y - py) * k - vpy;
-            const k11 = 1 + (ry * ry) / I, k22 = 1 + (rx * rx) / I, k12 = -(rx * ry) / I;
-            const det = k11 * k22 - k12 * k12 || 1e-9;
-            impulse(rx, ry, ((k22 * dvx - k12 * dvy) / det) * 0.9, ((k11 * dvy - k12 * dvx) / det) * 0.9);
-            b.w *= 0.985;
-        }
-        function step(dt) {
-            const impacts = [];
-            floor = false; side = 0;
-            for (let i = 0; i < SUBSTEPS; i++) {
-                const h = dt / SUBSTEPS;
-                b.vy += GRAVITY * h;
-                b.x += b.vx * h; b.y += b.vy * h; b.a += b.w * h;
-                b.w *= 0.9993;
-                if (drag) dragStep(h);
-                walls(h, impacts);
-            }
-            if (impacts.length) { const s = Math.max(...impacts); nextTheme(); thud(s); }
-            // resting on the floor it rolls slowly; touching a side wall pushes it back and changes the colour
-            if (!drag && !reduceMotion.matches) {
-                if (floor) b.vx += (b.dir * 70 - b.vx) * 0.03;
-                const now = performance.now();
-                if (side && side === b.dir && now - b.lastRepel > 700) {
-                    b.dir = -b.dir;
-                    b.lastRepel = now;
-                    b.vx = b.dir * 260;
-                    b.vy -= 120;
-                    nextTheme();
-                    thud(400);
-                }
-            }
-        }
-        function render() {
-            const sxRaw = 1 - (press.l + press.r) / (2 * R);
-            const syRaw = 1 - (press.t + press.b) / (2 * R);
-            const sx = sxRaw * (1 + 0.5 * (1 - syRaw));
-            const sy = syRaw * (1 + 0.5 * (1 - sxRaw));
-            const cx = b.x + (press.l - press.r) / 2;
-            const cy = b.y + (press.t - press.b) / 2;
-            el.style.transform = `translate(${cx}px, ${cy}px) scale(${sx}, ${sy})`;
-            spin.style.transform = `rotate(${b.a}rad)`;
-        }
-        function frame(now) {
-            const dt = last ? Math.min(1 / 30, (now - last) / 1000) : 1 / 60;
-            last = now;
-            step(dt);
-            render();
-            requestAnimationFrame(frame);
-        }
-
-        /* input */
-        el.addEventListener("pointerdown", (e) => {
-            armAudio();
-            if (drag) return;
-            try { el.setPointerCapture(e.pointerId); } catch {}
-            const dx = e.clientX - b.x, dy = e.clientY - b.y;
-            const c = Math.cos(-b.a), s = Math.sin(-b.a);
-            drag = { id: e.pointerId, lx: c * dx - s * dy, ly: s * dx + c * dy };
-            Object.assign(pointer, { x: e.clientX, y: e.clientY, t: performance.now() });
-            el.classList.add("dragging");
-            e.preventDefault();
-        });
-        el.addEventListener("pointermove", (e) => {
-            if (!drag || drag.id !== e.pointerId) return;
-            Object.assign(pointer, { x: e.clientX, y: e.clientY, t: performance.now() });
-        });
-        const release = (e) => {
-            if (!drag || drag.id !== e.pointerId) return;
-            if (performance.now() - pointer.t > 90) { b.vx *= 0.3; b.vy *= 0.3; b.w *= 0.5; }
-            drag = null;
-            el.classList.remove("dragging");
+        const rootStyle = document.documentElement.style;
+        let i = Math.floor(Math.random() * COLOURS.length);
+        const apply = () => {
+            const { bg: [r, g, b], fg } = COLOURS[i];
+            const light = fg === "#ffffff";
+            rootStyle.setProperty("--page", `rgb(${r}, ${g}, ${b})`);
+            rootStyle.setProperty("--page-rgb", `${r}, ${g}, ${b}`);
+            rootStyle.setProperty("--fg", fg);
+            rootStyle.setProperty("--icon-filter", light ? "invert(1)" : "none");
+            rootStyle.setProperty("--header-blend", light ? "screen" : "multiply");
         };
-        el.addEventListener("pointerup", release);
-        el.addEventListener("pointercancel", release);
-
-        addEventListener("resize", () => {
-            W = innerWidth; H = innerHeight;
-            R = el.offsetWidth / 2; I = 0.5 * R * R;
-        });
-        el.classList.add("ready");
-        requestAnimationFrame(frame);
-    })();
+        apply();
+        const lightbox = document.querySelector(".lightbox");
+        if (!lightbox) return;
+        let open = false;
+        new MutationObserver(() => {
+            const nowOpen = lightbox.classList.contains("active");
+            if (open && !nowOpen) {
+                i = (i + 1) % COLOURS.length;
+                apply();
+            }
+            open = nowOpen;
+        }).observe(lightbox, { attributes: true, attributeFilter: ["class"] });
+    });
     </script>
 
     <script>
