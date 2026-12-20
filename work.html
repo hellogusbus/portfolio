@@ -92,7 +92,9 @@
             --fg: #000000; --icon-filter: none; --header-blend: multiply;
         }
         body { background-color: var(--page); color: var(--fg); transition: background-color 0.4s ease; }
-        footer { color: var(--fg); }
+        /* no rule above the copyright line (style.css draws one) */
+        footer { color: var(--fg); border: 0; box-shadow: none; }
+        .gallery { border-bottom: 0; }
         /* black logo on light colours; on dark ones it is flipped to white and screened on */
         header { background-color: transparent; mix-blend-mode: var(--header-blend); }
         header img { filter: var(--icon-filter); }
