@@ -81,7 +81,24 @@
             pointer-events: none;
             -webkit-user-drag: none;
         }
+        /* the secret keepy-uppy counter: hidden until a streak of 2 */
+        .keepy {
+            position: fixed;
+            right: 40px;
+            bottom: 28px;
+            z-index: 4;
+            text-align: right;
+            color: var(--fg);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            font-variant-numeric: tabular-nums;
+        }
+        .keepy.show { opacity: 1; transition-duration: 0.15s; }
+        .keepy-n { display: block; font-size: clamp(48px, 9vw, 140px); line-height: 1; letter-spacing: -0.04em; }
+        .keepy-best { display: block; font-size: clamp(14px, 1.2vw, 18px); opacity: 0.7; margin-top: 6px; }
         @media (max-width: 768px) {
+            .keepy { right: 20px; bottom: 20px; }
             .about-page { padding: 28px 20px 40px; }
             .about-page .contact-icons { margin-top: 40px; }
         }
@@ -126,6 +143,8 @@
         </nav>
     </main>
 
+
+    <div class="keepy" aria-hidden="true"><span class="keepy-n"></span><span class="keepy-best"></span></div>
 
     <div class="ball" role="img" aria-label="Illustrated portrait of Angus McBryde">
         <div class="spin"><img src="images/portrait.webp" alt=""></div>
@@ -206,7 +225,7 @@
             for (const [key, pen, nx, ny] of sides) {
                 press[key] = clamp(pen, 0, maxPen);
                 if (pen <= 0) { touching[key] = false; continue; }
-                if (key === "b") floor = true;
+                if (key === "b") { floor = true; if (performance.now() - lastKick > 150) land(); }
                 if (key === "l") side = -1;
                 if (key === "r") side = 1;
                 const rx = -nx * R, ry = -ny * R;
@@ -286,6 +305,56 @@
             requestAnimationFrame(frame);
         }
 
+        /* secret game: keepy-uppy. A quick tap kicks the ball up; count the kicks before it lands */
+        const counter = document.querySelector(".keepy");
+        const counterN = counter.querySelector(".keepy-n");
+        const counterBest = counter.querySelector(".keepy-best");
+        let streak = 0, landed = true, lastKick = 0, hideTimer = 0;
+        let best = 0;
+        try { best = Number(localStorage.getItem("keepy-best")) || 0; } catch {}
+        function pip(n) {
+            if (!ac || ac.state !== "running") return;
+            const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+            o.type = "triangle";
+            o.frequency.value = 330 * Math.pow(2, Math.min(n - 1, 24) / 12);   // a step higher each kick
+            g.gain.setValueAtTime(0.12, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+            o.connect(g).connect(ac.destination);
+            o.start(t); o.stop(t + 0.2);
+        }
+        function kick(x) {
+            const now = performance.now();
+            streak = landed ? 1 : streak + 1;
+            landed = false;
+            lastKick = now;
+            // off-centre taps send it sideways and set it spinning
+            const off = clamp((b.x - x) / R, -1, 1);
+            b.vy = -Math.min(1250, 900 + streak * 15);
+            b.vx = b.vx * 0.3 + off * 420;
+            b.w = -off * 8;
+            pip(streak);
+            if (streak > 10) nextTheme();
+            if (streak >= 2) {
+                clearTimeout(hideTimer);
+                counterN.textContent = streak;
+                counterBest.textContent = "";
+                counter.classList.add("show");
+            }
+        }
+        function land() {
+            if (landed) return;
+            landed = true;
+            if (streak < 2) return;
+            const record = streak > best;
+            if (record) {
+                best = streak;
+                try { localStorage.setItem("keepy-best", String(best)); } catch {}
+            }
+            counterBest.textContent = record ? "new best" : `best ${best}`;
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => counter.classList.remove("show"), 1800);
+        }
+
         /* input */
         el.addEventListener("pointerdown", (e) => {
             armAudio();
@@ -293,18 +362,21 @@
             try { el.setPointerCapture(e.pointerId); } catch {}
             const dx = e.clientX - b.x, dy = e.clientY - b.y;
             const c = Math.cos(-b.a), s = Math.sin(-b.a);
-            drag = { id: e.pointerId, lx: c * dx - s * dy, ly: s * dx + c * dy };
+            drag = { id: e.pointerId, lx: c * dx - s * dy, ly: s * dx + c * dy, x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false };
             Object.assign(pointer, { x: e.clientX, y: e.clientY, t: performance.now() });
             el.classList.add("dragging");
             e.preventDefault();
         });
         el.addEventListener("pointermove", (e) => {
             if (!drag || drag.id !== e.pointerId) return;
+            if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 12) drag.moved = true;
             Object.assign(pointer, { x: e.clientX, y: e.clientY, t: performance.now() });
         });
         const release = (e) => {
             if (!drag || drag.id !== e.pointerId) return;
+            const tap = e.type === "pointerup" && !drag.moved && performance.now() - drag.t0 < 250;
             if (performance.now() - pointer.t > 90) { b.vx *= 0.3; b.vy *= 0.3; b.w *= 0.5; }
+            if (tap) kick(e.clientX);
             drag = null;
             el.classList.remove("dragging");
         };
