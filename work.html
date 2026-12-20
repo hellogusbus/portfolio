@@ -95,6 +95,17 @@
         /* no rule above the copyright line (style.css draws one) */
         footer { color: var(--fg); border: 0; box-shadow: none; }
         .gallery { border-bottom: 0; }
+
+        /* home link: a small wobbling blob, like the one on the homepage */
+        .home-blob { display: block; width: 52px; height: 52px; overflow: visible; color: var(--fg); }
+        .home-blob path {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.4;
+            stroke-linecap: round;
+            stroke-dasharray: 5 2.6 2 2.6 7 2.6 3 4.5;
+        }
+        a:hover > .home-blob path, a:focus-visible > .home-blob path { stroke-width: 3; }
         /* black logo on light colours; on dark ones it is flipped to white and screened on */
         header { background-color: transparent; mix-blend-mode: var(--header-blend); }
         header img { filter: var(--icon-filter); }
@@ -181,7 +192,7 @@
     <header role="banner">
         <h1>
             <a href="/" aria-label="Angus McBryde Home">
-                <img src="images/logo.webp" alt="Angus McBryde - Graphic Designer Logo" width="200" height="50">
+                <svg class="home-blob" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d=""/></svg>
             </a>
         </h1>
         <nav class="menu" role="navigation" aria-label="Main navigation">
@@ -447,6 +458,30 @@
             open = nowOpen;
         }).observe(lightbox, { attributes: true, attributeFilter: ["class"] });
     });
+    </script>
+
+    <script>
+    // the home blob wobbles slowly, with the same harmonics as the homepage
+    (() => {
+        const path = document.querySelector(".home-blob path");
+        if (!path) return;
+        const WOBBLE = [[2, 0.1, 1.3, 0.36], [3, 0.07, 4.1, -0.3], [4, 0.04, 2.2, 0.5], [5, 0.024, 5.5, -0.6], [7, 0.01, 0.7, 0.85]];
+        const R = 15, C = 24, N = 64;
+        const still = matchMedia("(prefers-reduced-motion: reduce)");
+        function draw(now) {
+            const t = now / 1000;
+            let d = "";
+            for (let i = 0; i < N; i++) {
+                const th = (i / N) * Math.PI * 2;
+                let r = 1;
+                for (const [k, a, p, s] of WOBBLE) r += a * Math.sin(k * th + p + s * t);
+                d += (i ? " L" : "M") + (C + Math.cos(th) * R * r).toFixed(2) + "," + (C + Math.sin(th) * R * r).toFixed(2);
+            }
+            path.setAttribute("d", d + "Z");
+            if (!still.matches) requestAnimationFrame(draw);
+        }
+        draw(0);
+    })();
     </script>
 </body>
 </html>
