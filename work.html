@@ -138,9 +138,9 @@
             --fg: #000000; --icon-filter: none; --header-blend: multiply;
         }
         body { background-color: var(--page); color: var(--fg); transition: background-color 0.4s ease; }
-        /* the filters and gallery wait, hidden, until gallery.js has laid them out, then fade in */
-        .js .sort-controls, .js .gallery { opacity: 0; transition: opacity 0.25s ease; }
-        .js.gallery-ready .sort-controls, .js.gallery-ready .gallery { opacity: 1; }
+        /* the filters, gallery and footer wait, hidden, until gallery.js has laid them out, then fade in */
+        .js .sort-controls, .js .gallery, .js footer { opacity: 0; transition: opacity 0.25s ease; }
+        .js.gallery-ready .sort-controls, .js.gallery-ready .gallery, .js.gallery-ready footer { opacity: 1; }
         /* kept here rather than only in seo-accessibility.css, which loads late */
         .visually-hidden {
             position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
