@@ -373,6 +373,9 @@ function layoutColumns(force) {
 
 layoutColumns(true);
 
+// everything is in place: let the page fade the filters and gallery in
+document.documentElement.classList.add('gallery-ready');
+
 // re-deal only when the number of columns changes (e.g. 4 → 3 → 2)
 let resizeTimer;
 window.addEventListener('resize', () => {
