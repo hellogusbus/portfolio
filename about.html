@@ -69,6 +69,8 @@
             visibility: hidden;
         }
         .ball.ready { visibility: visible; }
+        /* an invisible box filling exactly the area the ball lives in; its size gives the walls */
+        .ball-bounds { position: fixed; inset: 0; visibility: hidden; pointer-events: none; }
         .ball.dragging { cursor: grabbing; }
         .ball .spin { position: absolute; inset: 0; }
         .ball img {
@@ -101,7 +103,7 @@
             .about-page .contact-icons a:hover::after {
                 opacity: 1;
                 transform: translate(-50%, 0);
-                transition-delay: 0.5s;   /* how long to hover before it shows */
+                transition-delay: 1.5s;   /* how long to hover before it shows */
             }
         }
         .about-page .contact-icons a:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
@@ -158,10 +160,10 @@
             <a href="mailto:hello.angus@pm.me" data-label="Email me">
                 <img src="images/icon-contact.webp" alt="email">
             </a> 
-          <a href="music.html" data-label="Recommended Listening">
+          <a href="music.html" data-label="records I love">
                 <img src="images/icon-music2.webp" alt="Music">
             </a>
-            <a href="https://www.linkedin.com/in/angusmcbryde/" target="_blank" data-label="LinkeDouche">
+            <a href="https://www.linkedin.com/in/angusmcbryde/" target="_blank" data-label="Linkedouche">
                 <img src="images/icon-linkedin.webp" alt="LinkedIn">
             </a>
         </nav>
@@ -170,6 +172,7 @@
 
     <div class="keepy" aria-hidden="true"><span class="keepy-n"></span><span class="keepy-best"></span></div>
 
+    <div class="ball-bounds" aria-hidden="true"></div>
     <div class="ball" role="img" aria-label="Illustrated portrait of Angus McBryde">
         <div class="spin"><img src="images/portrait.webp" alt=""></div>
     </div>
@@ -191,7 +194,16 @@
         ];
         const GRAVITY = 1500, SUBSTEPS = 4, WALL_K = 1100, WALL_C = 9, FRICTION = 0.3;
 
-        let W = innerWidth, H = innerHeight, R = el.offsetWidth / 2;
+        // the walls come from the real drawing area, not innerWidth/innerHeight, which on
+        // iPad Safari can disagree with it as the toolbars change or the screen rotates
+        const bounds = document.querySelector(".ball-bounds");
+        let W = innerWidth, H = innerHeight;
+        function measure() {
+            const r = bounds.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) { W = r.width; H = r.height; }
+        }
+        measure();
+        let R = el.offsetWidth / 2;
         let I = 0.5 * R * R;
         const b = { x: W * 0.72, y: H * 0.35, vx: 0, vy: 0, a: 0, w: 0, dir: Math.random() < 0.5 ? -1 : 1, lastRepel: 0 };
         const press = { l: 0, r: 0, t: 0, b: 0 }, touching = {};
@@ -324,6 +336,7 @@
         function frame(now) {
             const dt = last ? Math.min(1 / 30, (now - last) / 1000) : 1 / 60;
             last = now;
+            measure();
             step(dt);
             render();
             requestAnimationFrame(frame);
@@ -407,10 +420,16 @@
         el.addEventListener("pointerup", release);
         el.addEventListener("pointercancel", release);
 
-        addEventListener("resize", () => {
-            W = innerWidth; H = innerHeight;
+        const resized = () => {
+            measure();
             R = el.offsetWidth / 2; I = 0.5 * R * R;
-        });
+            // if the space shrank (e.g. on rotating), bring the ball back inside it
+            b.x = clamp(b.x, R, Math.max(R, W - R));
+            b.y = clamp(b.y, R, Math.max(R, H - R));
+        };
+        addEventListener("resize", resized);
+        addEventListener("orientationchange", () => setTimeout(resized, 300));
+        if (window.visualViewport) visualViewport.addEventListener("resize", resized);
         el.classList.add("ready");
         requestAnimationFrame(frame);
     })();
