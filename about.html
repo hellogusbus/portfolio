@@ -81,6 +81,30 @@
             pointer-events: none;
             -webkit-user-drag: none;
         }
+        /* a label floats up over each contact icon after a moment's hover */
+        .about-page .contact-icons a { position: relative; }
+        .about-page .contact-icons a::after {
+            content: attr(data-label);
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 10px);
+            transform: translate(-50%, 6px);
+            white-space: nowrap;
+            font-size: clamp(14px, 1.2vw, 18px);
+            letter-spacing: -0.01em;
+            color: var(--fg);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        @media (hover: hover) {
+            .about-page .contact-icons a:hover::after {
+                opacity: 1;
+                transform: translate(-50%, 0);
+                transition-delay: 1.5s;   /* how long to hover before it shows */
+            }
+        }
+        .about-page .contact-icons a:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
         /* the secret keepy-uppy counter: hidden until a streak of 2 */
         .keepy {
             position: fixed;
@@ -131,13 +155,13 @@
         </section>
 
         <nav class="menu contact-icons" aria-label="More">
-            <a href="mailto:hello.angus@pm.me">
+            <a href="mailto:hello.angus@pm.me" data-label="Email me">
                 <img src="images/icon-contact.webp" alt="email">
             </a> 
-          <a href="music.html">
+          <a href="music.html" data-label="My Essential Listens">
                 <img src="images/icon-music2.webp" alt="Music">
             </a>
-            <a href="https://www.linkedin.com/in/angusmcbryde/" target="_blank">
+            <a href="https://www.linkedin.com/in/angusmcbryde/" target="_blank" data-label="LinkeDouche">
                 <img src="images/icon-linkedin.webp" alt="LinkedIn">
             </a>
         </nav>
