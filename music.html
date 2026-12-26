@@ -21,6 +21,20 @@
             stroke-dasharray: 5 2.6 2 2.6 7 2.6 3 4.5;
         }
         a:hover > .home-blob path, a:focus-visible > .home-blob path { stroke-width: 3; }
+
+        /* the dice: an isometric cube whose faces change slowly, as if tumbling; click it for a random record */
+        .dice-wrap { display: flex; justify-content: center; margin: 0 0 18px; }
+        .dice-btn {
+            padding: 4px; border: 0; background: none; cursor: pointer;
+            color: var(--fg, #000); border-radius: 10px; line-height: 0;
+        }
+        .dice-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+        .dice { width: 52px; height: 52px; overflow: visible; }
+        .dice .edges { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
+        .dice circle { fill: currentColor; }
+        .dice-btn:hover .dice .edges { stroke-width: 3; }
+        /* the record the dice picked is marked for a few seconds */
+        .music-grid a.dice-picked { outline: 4px solid var(--fg, #000); outline-offset: 4px; }
     </style>
 </head>
 <body>
@@ -39,6 +53,20 @@
 
     <main class="music-page">
             <!--IMAGE LOGO CAN GO HERE PROBABLY-->
+            <div class="dice-wrap">
+                <button class="dice-btn" type="button" aria-label="Play a random record" title="Pick a record for me">
+                    <svg class="dice" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                        <g class="edges">
+                            <path d="M24 6 L39.6 15 L39.6 33 L24 42 L8.4 33 L8.4 15 Z"/>
+                            <path d="M8.4 15 L24 24 L39.6 15 M24 24 L24 42"/>
+                        </g>
+                        <!-- each face is a unit square mapped onto the cube, so its pips sit in perspective -->
+                        <g class="face" data-face="top"   transform="matrix(15.6 9 -15.6 9 24 6)"></g>
+                        <g class="face" data-face="left"  transform="matrix(15.6 9 0 18 8.4 15)"></g>
+                        <g class="face" data-face="right" transform="matrix(15.6 -9 0 18 24 24)"></g>
+                    </svg>
+                </button>
+            </div>
             <div class="sort-controls">
     <label>Sort by:</label>
     <button class="sort-btn active" data-sort="default">Default</button>
@@ -433,6 +461,79 @@
     </main>
 
 <script src="js/music-sort.js"></script>
+
+    <script>
+    // the dice: an isometric cube showing three faces. Every half second it shows a new
+    // set, as if tumbling; a click flicks through a few quickly and opens a record at random.
+    (() => {
+        const btn = document.querySelector(".dice-btn");
+        if (!btn) return;
+        const faces = {};
+        btn.querySelectorAll(".face").forEach((g) => (faces[g.dataset.face] = g));
+        const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+        // pip positions on a unit face
+        const SPOTS = { tl: [0.27, 0.27], tr: [0.73, 0.27], ml: [0.27, 0.5], c: [0.5, 0.5], mr: [0.73, 0.5], bl: [0.27, 0.73], br: [0.73, 0.73] };
+        const PIPS = [
+            ["c"], ["tl", "br"], ["tl", "c", "br"], ["tl", "tr", "bl", "br"],
+            ["tl", "tr", "c", "bl", "br"], ["tl", "tr", "ml", "mr", "bl", "br"],
+        ];
+        const draw = (g, n) => {
+            g.innerHTML = PIPS[n - 1].map((k) => `<circle cx="${SPOTS[k][0]}" cy="${SPOTS[k][1]}" r="0.095"/>`).join("");
+        };
+
+        // a real die: opposite faces add to 7, and 1-2-3 run anticlockwise round their corner,
+        // so only the 24 ways a die can actually sit are ever shown
+        let current = "";
+        function roll() {
+            let order, key;
+            do {
+                const hi = [0, 1, 2].map(() => Math.random() < 0.5);
+                order = [1, 2, 3].map((n, i) => (hi[i] ? 7 - n : n));
+                if (hi.filter(Boolean).length % 2) order = [order[0], order[2], order[1]];
+                const k = Math.floor(Math.random() * 3);
+                order = order.slice(k).concat(order.slice(0, k));
+                key = order.join();
+            } while (key === current);
+            current = key;
+            draw(faces.top, order[0]);
+            draw(faces.left, order[1]);
+            draw(faces.right, order[2]);
+        }
+        roll();
+
+        // the slow tumble
+        let idle = still.matches ? 0 : setInterval(roll, 500);
+
+        let markTimer = 0, flick = 0;
+        btn.addEventListener("click", () => {
+            const records = Array.from(document.querySelectorAll(".music-grid a[href]"));
+            if (!records.length) return;
+            const pick = records[Math.floor(Math.random() * records.length)];
+
+            // open straight away, while the click still counts, so pop-up blockers allow it
+            window.open(pick.href, "_blank", "noopener");
+
+            // a quick flurry of faces, then back to the slow tumble
+            clearInterval(idle); clearInterval(flick);
+            let n = 0;
+            flick = setInterval(() => {
+                roll();
+                if (++n >= 7) {
+                    clearInterval(flick);
+                    if (!still.matches) idle = setInterval(roll, 500);
+                }
+            }, 70);
+
+            // mark the chosen cover, so it's easy to find on coming back
+            document.querySelectorAll(".dice-picked").forEach((a) => a.classList.remove("dice-picked"));
+            pick.classList.add("dice-picked");
+            pick.scrollIntoView({ block: "center", behavior: "smooth" });
+            clearTimeout(markTimer);
+            markTimer = setTimeout(() => pick.classList.remove("dice-picked"), 6000);
+        });
+    })();
+    </script>
 
     <script>
     // the home blob wobbles slowly, with the same harmonics as the homepage
