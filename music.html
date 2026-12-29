@@ -23,7 +23,7 @@
         a:hover > .home-blob path, a:focus-visible > .home-blob path { stroke-width: 3; }
 
         /* the dice: an isometric cube whose faces change slowly, as if tumbling; click it for a random record */
-        .dice-wrap { display: flex; justify-content: center; align-items: center; gap: 20px; margin: 0 0 18px; }
+        .dice-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 18px; }
         .dice-btn {
             padding: 4px; border: 0; background: none; cursor: pointer;
             color: var(--fg, #000); border-radius: 10px; line-height: 0;
@@ -64,7 +64,7 @@
         /* ── Party mode ─────────────────────────────────────────────── */
         .party-btn {
             padding: 4px 2px; border: 0; background: none; cursor: pointer;
-            font: inherit; font-size: clamp(16px, 1.4vw, 20px); letter-spacing: -0.01em;
+            font: inherit; font-size: 13px; letter-spacing: 0;
             color: var(--fg, #000);
         }
         .party-btn[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.18em; }
@@ -545,9 +545,11 @@
 
     <script>
     // ── Party mode ──────────────────────────────────────────────────────
-    // The background becomes a visualiser in the site's colours: bars rise with the
-    // frequencies, and the colour moves on with the beat. Colour changes are capped
-    // well under 3 a second and blended, not cut, to keep the flashing safe.
+    // The background becomes a liquid field of contour lines in the site's colours,
+    // drawn on the graphics card. The music drives it: bass thickens the lines and
+    // warps harder, mids speed the flow, treble packs in more contours, and beats move
+    // the colours on. Colour changes are capped well under 3 a second and blended,
+    // to keep the flashing safe. Without WebGL it falls back to simple bars.
     (() => {
         const btn = document.querySelector(".party-btn");
         const canvas = document.querySelector(".party-canvas");
@@ -560,7 +562,6 @@
         const seek = player.querySelector(".pp-seek");
         const time = player.querySelector(".pp-time");
         const exitBtn = player.querySelector(".pp-exit");
-        const ctx = canvas.getContext("2d");
         const root = document.documentElement;
         const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -574,14 +575,15 @@
             { bg: [0, 166, 80],   fg: "#000000" },  // green
             { bg: [122, 46, 232], fg: "#ffffff" },  // purple
         ];
-        const BAR_OFFSET = 3;   // bars use the colour three along from the background
 
         let ac = null, analyser = null, bins = null;
-        let on = false, raf = 0, idx = 0, lastBeat = 0, bassAvg = 0;
-        let W = 0, H = 0, DPR = 1;
-        const shownBg = COLOURS[0].bg.slice(), shownBar = COLOURS[BAR_OFFSET].bg.slice();
+        let on = false, raf = 0, idx = 0, shift = 0, lastBeat = 0, lastFrame = 0, flow = 0;
+        let bassAvg = 0, bass = 0, mid = 0, high = 0;
+        let W = 0, H = 0;
+        const shownBg = COLOURS[0].bg.slice();
         title.textContent = audio.dataset.title || "Now playing";
 
+        /* ---------- sound analysis ---------- */
         function setupAudio() {
             if (ac) return;
             const C = window.AudioContext || window.webkitAudioContext;
@@ -590,11 +592,12 @@
             const source = ac.createMediaElementSource(audio);
             analyser = ac.createAnalyser();
             analyser.fftSize = 256;
-            analyser.smoothingTimeConstant = 0.8;
+            analyser.smoothingTimeConstant = 0.75;
             source.connect(analyser);
             analyser.connect(ac.destination);
             bins = new Uint8Array(analyser.frequencyBinCount);
         }
+        const band = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += bins[i]; return s / ((b - a) * 255); };
 
         function applyColour(i) {
             idx = i;
@@ -606,53 +609,194 @@
             root.style.setProperty("--blend", light ? "screen" : "multiply");
         }
 
-        function resize() {
-            DPR = Math.min(window.devicePixelRatio || 1, 2);
-            W = innerWidth; H = innerHeight;
-            canvas.width = Math.ceil(W * DPR);
-            canvas.height = Math.ceil(H * DPR);
+        /* ---------- the liquid contour field (WebGL) ---------- */
+        const FRAG = `
+        uniform vec2 uRes;
+        uniform float uTime, uBass, uMid, uHigh, uShift, uBgIdx;
+        uniform vec3 uBg;
+        uniform vec3 uPal[7];
+
+        vec2 hash(vec2 p) {
+            p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+            return -1.0 + 2.0 * fract(sin(p) * 43758.5453);
+        }
+        float noise(vec2 p) {
+            vec2 i = floor(p), f = fract(p);
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            return mix(mix(dot(hash(i), f), dot(hash(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0)), u.x),
+                       mix(dot(hash(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0)), dot(hash(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0)), u.x), u.y);
+        }
+        float fbm(vec2 p) {
+            float v = 0.0, a = 0.5;
+            mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+            for (int i = 0; i < 4; i++) { v += a * noise(p); p = m * p; a *= 0.5; }
+            return v;
+        }
+        // a site colour by number, never the same as the background
+        vec3 pal(float i) {
+            i = mod(i, 7.0);
+            if (abs(i - uBgIdx) < 0.5) i = mod(i + 1.0, 7.0);
+            vec3 c = uPal[0];
+            for (int k = 1; k < 7; k++) if (abs(float(k) - i) < 0.5) c = uPal[k];
+            return c;
+        }
+        float lineAt(float v, float w, out float cell, out float px) {
+            cell = floor(v);
+            float fr = fract(v);
+            float d = min(fr, 1.0 - fr);
+            px = fwidth(v) + 1e-4;
+            return d;
         }
 
-        const ease = (from, to, k) => { for (let c = 0; c < 3; c++) from[c] += (to[c] - from[c]) * k; };
-        const rgb = (c) => `rgb(${c[0] | 0}, ${c[1] | 0}, ${c[2] | 0})`;
+        void main() {
+            vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+            vec2 p = uv * (1.35 - uBass * 0.2);
+            float t = uTime;
+
+            // warp the space twice over: the liquid look
+            vec2 q = vec2(fbm(p + vec2(0.0, t * 0.12)), fbm(p + vec2(5.2, 1.3) - t * 0.10));
+            float k = 2.0 + uMid * 2.2;
+            vec2 r = vec2(fbm(p + k * q + vec2(1.7, 9.2) + t * 0.15), fbm(p + k * q + vec2(8.3, 2.8) - t * 0.13));
+            float f = fbm(p + (1.6 + uBass * 2.0) * r);
+
+            // fewer contours, so plenty of the background shows between them
+            float v = f * (3.2 + uHigh * 2.5) + t * 0.2;
+            vec3 col = uBg;
+
+            // main contours: a line in one colour with a fine core in another, and a soft glow
+            float cell, px;
+            float d = lineAt(v, 0.0, cell, px);
+            float fade = 1.0 - smoothstep(0.08, 0.22, px);     // lines thin out where they bunch up
+            px = min(px, 0.08);
+            float w = 0.025 + uBass * 0.05 + px * 0.6;
+            vec3 c1 = pal(cell + uShift), c2 = pal(cell + uShift + 2.0);
+            col = mix(col, c1, exp(-d / (w * 2.2 + 0.02)) * 0.3 * fade);
+            col = mix(col, c1, (1.0 - smoothstep(w, w + px, d)) * fade);
+            col = mix(col, c2, (1.0 - smoothstep(w * 0.32, w * 0.32 + px, d)) * fade);
+
+            // a second, finer line running alongside each one, like a double outline
+            float cell2, px2;
+            float d2 = lineAt(v + 0.2, 0.0, cell2, px2);
+            float fade2 = 1.0 - smoothstep(0.08, 0.22, px2);
+            px2 = min(px2, 0.08);
+            float w2 = 0.008 + uHigh * 0.02 + px2 * 0.4;
+            col = mix(col, pal(cell2 + uShift + 4.0), (1.0 - smoothstep(w2, w2 + px2, d2)) * fade2);
+
+            FRAG_OUT = vec4(col, 1.0);
+        }`;
+
+        let gl = null, prog = null, U = {};
+        function setupGL() {
+            const opts = { antialias: false, alpha: false, preserveDrawingBuffer: false };
+            gl = canvas.getContext("webgl2", opts);
+            let head, vert;
+            if (gl) {
+                head = "#version 300 es\nprecision highp float;\nout vec4 fragOut;\n#define FRAG_OUT fragOut\n";
+                vert = "#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}";
+            } else {
+                gl = canvas.getContext("webgl", opts);
+                if (!gl || !gl.getExtension("OES_standard_derivatives")) { gl = null; return false; }
+                head = "#extension GL_OES_standard_derivatives : enable\nprecision highp float;\n#define FRAG_OUT gl_FragColor\n";
+                vert = "attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}";
+            }
+            const make = (type, src) => {
+                const sh = gl.createShader(type);
+                gl.shaderSource(sh, src);
+                gl.compileShader(sh);
+                if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(sh)); return null; }
+                return sh;
+            };
+            const vs = make(gl.VERTEX_SHADER, vert), fs = make(gl.FRAGMENT_SHADER, head + FRAG);
+            if (!vs || !fs) { gl = null; return false; }
+            prog = gl.createProgram();
+            gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+            gl.bindAttribLocation(prog, 0, "a");
+            gl.linkProgram(prog);
+            if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; return false; }
+            gl.useProgram(prog);
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(0);
+            gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+            ["uRes", "uTime", "uBass", "uMid", "uHigh", "uShift", "uBgIdx", "uBg", "uPal"].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+            gl.uniform3fv(U.uPal, new Float32Array(COLOURS.flatMap((c) => c.bg.map((x) => x / 255))));
+            return true;
+        }
+
+        let ctx2d = null, useGL = null;
+        function resize() {
+            W = innerWidth; H = innerHeight;
+            // the field is drawn at reduced resolution and scaled up: it stays smooth on phones
+            const scale = useGL ? Math.min(window.devicePixelRatio || 1, 1.5) * 0.75 : Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.max(1, Math.round(W * scale));
+            canvas.height = Math.max(1, Math.round(H * scale));
+            if (useGL) gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawGL() {
+            gl.uniform2f(U.uRes, canvas.width, canvas.height);
+            gl.uniform1f(U.uTime, flow);
+            gl.uniform1f(U.uBass, bass);
+            gl.uniform1f(U.uMid, mid);
+            gl.uniform1f(U.uHigh, high);
+            gl.uniform1f(U.uShift, shift);
+            gl.uniform1f(U.uBgIdx, idx);
+            gl.uniform3f(U.uBg, shownBg[0] / 255, shownBg[1] / 255, shownBg[2] / 255);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
+        // fallback: bars, for browsers without WebGL
+        function drawBars() {
+            const s = canvas.width / W;
+            ctx2d.setTransform(s, 0, 0, s, 0, 0);
+            ctx2d.fillStyle = `rgb(${shownBg.map((c) => c | 0).join(",")})`;
+            ctx2d.fillRect(0, 0, W, H);
+            if (!bins) return;
+            const bar = COLOURS[(idx + 3) % COLOURS.length].bg;
+            ctx2d.fillStyle = `rgb(${bar.join(",")})`;
+            const count = Math.max(16, Math.floor(W / 38)), slot = W / count, gap = Math.min(8, slot * 0.18);
+            for (let j = 0; j < count; j++) {
+                const v = bins[1 + Math.floor(Math.pow(j / count, 1.7) * 100)] / 255;
+                const h = v * v * H * 0.72;
+                if (h > 1) ctx2d.fillRect(j * slot + gap / 2, H - h, slot - gap, h);
+            }
+        }
 
         function frame(now) {
             if (!on) return;
-            if (analyser) analyser.getByteFrequencyData(bins);
+            const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 1 / 60;
+            lastFrame = now;
 
-            // the beat: a jump in the bass above its recent average
-            let bass = 0;
-            if (bins) { for (let i = 0; i < 6; i++) bass += bins[i]; bass /= 6 * 255; }
-            const gap = calm.matches ? 2000 : 450;    // never more than ~2 colour changes a second
-            if (!audio.paused && bass > 0.35 && bass > bassAvg * 1.3 && now - lastBeat > gap) {
+            let b = 0, m = 0, h = 0;
+            if (analyser && !audio.paused) {
+                analyser.getByteFrequencyData(bins);
+                b = band(0, 6); m = band(6, 30); h = band(30, 90);
+            }
+            // smooth the levels: quick to rise, slower to fall
+            const follow = (cur, target) => cur + (target - cur) * (target > cur ? 0.35 : 0.08);
+            bass = follow(bass, b); mid = follow(mid, m); high = follow(high, h * 1.6);
+
+            // the flow speeds up with the music; gently drifts when paused
+            flow += dt * (calm.matches ? 0.08 : 0.12 + mid * 0.9 + bass * 0.4);
+
+            // a beat: a jump in the bass above its recent average
+            const gap = calm.matches ? 2000 : 450;     // never more than ~2 changes a second
+            if (b > 0.35 && b > bassAvg * 1.3 && now - lastBeat > gap) {
                 lastBeat = now;
                 applyColour((idx + 1) % COLOURS.length);
+                shift = (shift + 1) % 7;
             }
-            bassAvg = bassAvg * 0.95 + bass * 0.05;
+            bassAvg = bassAvg * 0.95 + b * 0.05;
 
-            // blend towards the new colours over about a sixth of a second
-            ease(shownBg, COLOURS[idx].bg, 0.2);
-            ease(shownBar, COLOURS[(idx + BAR_OFFSET) % COLOURS.length].bg, 0.2);
+            // blend the background towards the new colour over about a sixth of a second
+            for (let c = 0; c < 3; c++) shownBg[c] += (COLOURS[idx].bg[c] - shownBg[c]) * 0.2;
 
-            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-            ctx.fillStyle = rgb(shownBg);
-            ctx.fillRect(0, 0, W, H);
-
-            // the bars: low notes on the left, high on the right
-            if (bins) {
-                const count = Math.max(16, Math.floor(W / 38));
-                const slot = W / count, gapPx = Math.min(8, slot * 0.18);
-                ctx.fillStyle = rgb(shownBar);
-                for (let j = 0; j < count; j++) {
-                    const k = 1 + Math.floor(Math.pow(j / count, 1.7) * 100);
-                    const v = bins[k] / 255;
-                    const h = v * v * H * 0.72;
-                    if (h > 1) ctx.fillRect(j * slot + gapPx / 2, H - h, slot - gapPx, h);
-                }
-            }
+            useGL ? drawGL() : drawBars();
             raf = requestAnimationFrame(frame);
         }
 
+        /* ---------- player ---------- */
         const fmt = (t) => (isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "0:00");
         function updateTime() {
             time.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
@@ -668,15 +812,20 @@
 
         function start() {
             on = true;
+            if (useGL === null) {
+                useGL = setupGL();
+                if (!useGL) ctx2d = canvas.getContext("2d");
+            }
             setupAudio();
             if (ac && ac.state !== "running") ac.resume().catch(() => {});
             applyColour(Math.floor(Math.random() * COLOURS.length));
-            for (let c = 0; c < 3; c++) { shownBg[c] = COLOURS[idx].bg[c]; shownBar[c] = COLOURS[(idx + BAR_OFFSET) % COLOURS.length].bg[c]; }
+            for (let c = 0; c < 3; c++) shownBg[c] = COLOURS[idx].bg[c];
             root.classList.add("party");
             canvas.hidden = false;
             player.hidden = false;
             btn.setAttribute("aria-pressed", "true");
             resize();
+            lastFrame = 0;
             audio.play().catch(() => updateIcon());   // started by the click, so browsers allow it
             raf = requestAnimationFrame(frame);
         }
