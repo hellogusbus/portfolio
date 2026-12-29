@@ -80,7 +80,11 @@
         html.party header { background: transparent !important; box-shadow: none; border-color: transparent; }
         html.party .sort-controls, html.party .sort-controls * { color: var(--fg); }
         /* the header icons have white backgrounds: blend each one onto the colour, flipped on dark ones */
-        html.party header img { mix-blend-mode: var(--blend); filter: var(--icon-filter); }
+        /* the blend goes on the link, not the image, so a hover effect on the link
+           (such as fading it) can't cut the icon off from the colour and show its white */
+        html.party header .menu a { mix-blend-mode: var(--blend); }
+        html.party header .menu a:hover, html.party header .menu a:focus-visible { background: transparent; }
+        html.party header img { filter: var(--icon-filter); }
         /* the button only shows where the visualiser can run */
         .party-btn[hidden] { display: none; }
     </style>
