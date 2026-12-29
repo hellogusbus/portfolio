@@ -23,7 +23,7 @@
         a:hover > .home-blob path, a:focus-visible > .home-blob path { stroke-width: 3; }
 
         /* the dice: an isometric cube whose faces change slowly, as if tumbling; click it for a random record */
-        .dice-wrap { display: flex; justify-content: center; margin: 0 0 18px; }
+        .dice-wrap { display: flex; justify-content: center; align-items: center; gap: 20px; margin: 0 0 18px; }
         .dice-btn {
             padding: 4px; border: 0; background: none; cursor: pointer;
             color: var(--fg, #000); border-radius: 10px; line-height: 0;
@@ -60,6 +60,48 @@
         .dice-btn:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
         /* the record the dice picked is marked for a few seconds */
         .music-grid a.dice-picked { outline: 4px solid var(--fg, #000); outline-offset: 4px; }
+
+        /* ── Party mode ─────────────────────────────────────────────── */
+        .party-btn {
+            padding: 4px 2px; border: 0; background: none; cursor: pointer;
+            font: inherit; font-size: clamp(16px, 1.4vw, 20px); letter-spacing: -0.01em;
+            color: var(--fg, #000);
+        }
+        .party-btn[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.18em; }
+        .party-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+        /* the visualiser fills the background behind everything */
+        .party-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
+        .party-canvas[hidden] { display: none; }
+        html.party body { background: transparent; color: var(--fg); padding-bottom: 80px; }
+        html.party .sort-controls, html.party .sort-controls * { color: var(--fg); }
+        /* the header icons have white backgrounds: blend them onto the colour, flipped on dark ones */
+        html.party header { mix-blend-mode: var(--blend); }
+        html.party header img { filter: var(--icon-filter); }
+
+        /* the player along the bottom */
+        .party-player {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+            display: flex; align-items: center; gap: 16px;
+            padding: 12px 24px calc(12px + env(safe-area-inset-bottom, 0px));
+            background: var(--fg, #000); color: var(--page, #fff);
+            font-size: 15px; letter-spacing: -0.01em;
+        }
+        .party-player[hidden] { display: none; }
+        .pp-play { width: 40px; height: 40px; flex: none; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+        .pp-play svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+        .pp-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 28%; }
+        .pp-seek { flex: 1; min-width: 60px; accent-color: currentColor; cursor: pointer; }
+        .pp-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .pp-exit {
+            flex: none; padding: 6px 14px; border: 1.5px solid currentColor; border-radius: 999px;
+            background: none; color: inherit; font: inherit; cursor: pointer;
+        }
+        .pp-play:focus-visible, .pp-exit:focus-visible, .pp-seek:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+        @media (max-width: 600px) {
+            .party-player { gap: 10px; padding-left: 14px; padding-right: 14px; }
+            .pp-title { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -91,6 +133,7 @@
                         <g class="face" data-face="right" transform="matrix(15.6 -9 0 18 24 24)"></g>
                     </svg>
                 </button>
+                <button class="party-btn" type="button" aria-pressed="false">Party mode</button>
             </div>
             <div class="sort-controls">
     <label>Sort by:</label>
@@ -485,7 +528,187 @@
         </div>
     </main>
 
+    <!-- Party mode: visualiser, player and the track (put music.mp3 next to music.html) -->
+    <canvas class="party-canvas" aria-hidden="true" hidden></canvas>
+    <audio class="party-audio" src="music.mp3" preload="none" loop data-title="music.mp3"></audio>
+    <div class="party-player" role="region" aria-label="Music player" hidden>
+        <button class="pp-play" type="button" aria-label="Pause">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><g class="pp-icon"><rect x="12" y="10" width="5" height="20" rx="1"/><rect x="23" y="10" width="5" height="20" rx="1"/></g></svg>
+        </button>
+        <span class="pp-title"></span>
+        <input class="pp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in track">
+        <span class="pp-time">0:00 / 0:00</span>
+        <button class="pp-exit" type="button">Exit party mode</button>
+    </div>
+
 <script src="js/music-sort.js"></script>
+
+    <script>
+    // ── Party mode ──────────────────────────────────────────────────────
+    // The background becomes a visualiser in the site's colours: bars rise with the
+    // frequencies, and the colour moves on with the beat. Colour changes are capped
+    // well under 3 a second and blended, not cut, to keep the flashing safe.
+    (() => {
+        const btn = document.querySelector(".party-btn");
+        const canvas = document.querySelector(".party-canvas");
+        const audio = document.querySelector(".party-audio");
+        const player = document.querySelector(".party-player");
+        if (!btn || !canvas || !audio || !player) return;
+        const playBtn = player.querySelector(".pp-play");
+        const icon = player.querySelector(".pp-icon");
+        const title = player.querySelector(".pp-title");
+        const seek = player.querySelector(".pp-seek");
+        const time = player.querySelector(".pp-time");
+        const exitBtn = player.querySelector(".pp-exit");
+        const ctx = canvas.getContext("2d");
+        const root = document.documentElement;
+        const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+        // the colours from the other pages, each with the text colour that reads on it
+        const COLOURS = [
+            { bg: [228, 32, 43],  fg: "#ffffff" },  // red
+            { bg: [255, 222, 0],  fg: "#000000" },  // yellow
+            { bg: [30, 79, 230],  fg: "#ffffff" },  // blue
+            { bg: [255, 122, 0],  fg: "#000000" },  // orange
+            { bg: [255, 29, 206], fg: "#000000" },  // pink
+            { bg: [0, 166, 80],   fg: "#000000" },  // green
+            { bg: [122, 46, 232], fg: "#ffffff" },  // purple
+        ];
+        const BAR_OFFSET = 3;   // bars use the colour three along from the background
+
+        let ac = null, analyser = null, bins = null;
+        let on = false, raf = 0, idx = 0, lastBeat = 0, bassAvg = 0;
+        let W = 0, H = 0, DPR = 1;
+        const shownBg = COLOURS[0].bg.slice(), shownBar = COLOURS[BAR_OFFSET].bg.slice();
+        title.textContent = audio.dataset.title || "Now playing";
+
+        function setupAudio() {
+            if (ac) return;
+            const C = window.AudioContext || window.webkitAudioContext;
+            if (!C) return;
+            ac = new C();
+            const source = ac.createMediaElementSource(audio);
+            analyser = ac.createAnalyser();
+            analyser.fftSize = 256;
+            analyser.smoothingTimeConstant = 0.8;
+            source.connect(analyser);
+            analyser.connect(ac.destination);
+            bins = new Uint8Array(analyser.frequencyBinCount);
+        }
+
+        function applyColour(i) {
+            idx = i;
+            const { bg: [r, g, b], fg } = COLOURS[i];
+            const light = fg === "#ffffff";
+            root.style.setProperty("--page", `rgb(${r}, ${g}, ${b})`);
+            root.style.setProperty("--fg", fg);
+            root.style.setProperty("--icon-filter", light ? "invert(1)" : "none");
+            root.style.setProperty("--blend", light ? "screen" : "multiply");
+        }
+
+        function resize() {
+            DPR = Math.min(window.devicePixelRatio || 1, 2);
+            W = innerWidth; H = innerHeight;
+            canvas.width = Math.ceil(W * DPR);
+            canvas.height = Math.ceil(H * DPR);
+        }
+
+        const ease = (from, to, k) => { for (let c = 0; c < 3; c++) from[c] += (to[c] - from[c]) * k; };
+        const rgb = (c) => `rgb(${c[0] | 0}, ${c[1] | 0}, ${c[2] | 0})`;
+
+        function frame(now) {
+            if (!on) return;
+            if (analyser) analyser.getByteFrequencyData(bins);
+
+            // the beat: a jump in the bass above its recent average
+            let bass = 0;
+            if (bins) { for (let i = 0; i < 6; i++) bass += bins[i]; bass /= 6 * 255; }
+            const gap = calm.matches ? 2000 : 450;    // never more than ~2 colour changes a second
+            if (!audio.paused && bass > 0.35 && bass > bassAvg * 1.3 && now - lastBeat > gap) {
+                lastBeat = now;
+                applyColour((idx + 1) % COLOURS.length);
+            }
+            bassAvg = bassAvg * 0.95 + bass * 0.05;
+
+            // blend towards the new colours over about a sixth of a second
+            ease(shownBg, COLOURS[idx].bg, 0.2);
+            ease(shownBar, COLOURS[(idx + BAR_OFFSET) % COLOURS.length].bg, 0.2);
+
+            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+            ctx.fillStyle = rgb(shownBg);
+            ctx.fillRect(0, 0, W, H);
+
+            // the bars: low notes on the left, high on the right
+            if (bins) {
+                const count = Math.max(16, Math.floor(W / 38));
+                const slot = W / count, gapPx = Math.min(8, slot * 0.18);
+                ctx.fillStyle = rgb(shownBar);
+                for (let j = 0; j < count; j++) {
+                    const k = 1 + Math.floor(Math.pow(j / count, 1.7) * 100);
+                    const v = bins[k] / 255;
+                    const h = v * v * H * 0.72;
+                    if (h > 1) ctx.fillRect(j * slot + gapPx / 2, H - h, slot - gapPx, h);
+                }
+            }
+            raf = requestAnimationFrame(frame);
+        }
+
+        const fmt = (t) => (isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "0:00");
+        function updateTime() {
+            time.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
+            if (audio.duration) seek.value = Math.round((audio.currentTime / audio.duration) * 1000);
+        }
+        function updateIcon() {
+            const playing = !audio.paused;
+            icon.innerHTML = playing
+                ? '<rect x="12" y="10" width="5" height="20" rx="1"/><rect x="23" y="10" width="5" height="20" rx="1"/>'
+                : '<path d="M14 9.5 L30 20 L14 30.5 Z"/>';
+            playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+        }
+
+        function start() {
+            on = true;
+            setupAudio();
+            if (ac && ac.state !== "running") ac.resume().catch(() => {});
+            applyColour(Math.floor(Math.random() * COLOURS.length));
+            for (let c = 0; c < 3; c++) { shownBg[c] = COLOURS[idx].bg[c]; shownBar[c] = COLOURS[(idx + BAR_OFFSET) % COLOURS.length].bg[c]; }
+            root.classList.add("party");
+            canvas.hidden = false;
+            player.hidden = false;
+            btn.setAttribute("aria-pressed", "true");
+            resize();
+            audio.play().catch(() => updateIcon());   // started by the click, so browsers allow it
+            raf = requestAnimationFrame(frame);
+        }
+        function stop() {
+            on = false;
+            cancelAnimationFrame(raf);
+            audio.pause();
+            root.classList.remove("party");
+            canvas.hidden = true;
+            player.hidden = true;
+            btn.setAttribute("aria-pressed", "false");
+            ["--page", "--fg", "--icon-filter", "--blend"].forEach((v) => root.style.removeProperty(v));
+        }
+
+        btn.addEventListener("click", () => (on ? stop() : start()));
+        exitBtn.addEventListener("click", stop);
+        playBtn.addEventListener("click", () => {
+            if (ac && ac.state !== "running") ac.resume().catch(() => {});
+            audio.paused ? audio.play().catch(() => {}) : audio.pause();
+        });
+        seek.addEventListener("input", () => {
+            if (audio.duration) audio.currentTime = (seek.value / 1000) * audio.duration;
+        });
+        audio.addEventListener("play", updateIcon);
+        audio.addEventListener("pause", updateIcon);
+        audio.addEventListener("timeupdate", updateTime);
+        audio.addEventListener("loadedmetadata", updateTime);
+        audio.addEventListener("error", () => { title.textContent = "Couldn't load music.mp3"; title.style.display = "block"; });
+        addEventListener("resize", () => { if (on) resize(); });
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape" && on) stop(); });
+    })();
+    </script>
 
     <script>
     // the dice: an isometric cube showing three faces. Every half second it shows a new
