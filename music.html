@@ -126,6 +126,26 @@
         html.party header .menu a { mix-blend-mode: var(--blend); }
         html.party header .menu a:hover, html.party header .menu a:focus-visible { background: transparent; }
         html.party header img { filter: var(--icon-filter); }
+        /* the covers dance: each sways from side to side, out of step with its neighbours,
+           and they all bounce up and swell a little with the bass (--bass is set every frame) */
+        html.party .music-grid a {
+            transform: translateY(calc(var(--bass, 0) * -9px)) scale(calc(1 + var(--bass, 0) * 0.06));
+            will-change: transform;
+        }
+        html.party .music-grid a:nth-child(even) {
+            transform: translateY(calc(var(--bass, 0) * -6px)) scale(calc(1 + var(--bass, 0) * 0.04));
+        }
+        html.party .music-grid img { animation: sway 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+        html.party .music-grid a:nth-child(even) img { animation-direction: reverse; }
+        html.party .music-grid a:nth-child(3n+1) img { animation-delay: -0.4s; }
+        html.party .music-grid a:nth-child(3n+2) img { animation-delay: -0.9s; }
+        html.party .music-grid a:nth-child(5n) img { animation-duration: 1.9s; }
+        @keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+        @media (prefers-reduced-motion: reduce) {
+            html.party .music-grid a, html.party .music-grid a:nth-child(even) { transform: none; }
+            html.party .music-grid img { animation: none; }
+        }
+
         /* the button only shows where the visualiser can run */
         .party-btn[hidden] { display: none; }
     </style>
@@ -605,7 +625,7 @@
         let ac = null, analyser = null, bins = null;
         let on = false, raf = 0, idx = 0, shift = 0, lastBeat = 0, lastFrame = 0, flow = 0, cycle = 0;
         const SECONDS_PER_COLOUR = 8;   // how long the background takes to move from one colour to the next
-        let bassAvg = 0, bass = 0, mid = 0, high = 0;
+        let bassAvg = 0, bass = 0, mid = 0, high = 0, kick = 0, prevBass = 0;
         let W = 0, H = 0;
         const shownBg = COLOURS[0].bg.slice();
 
@@ -811,6 +831,10 @@
                 lastBeat = now;
                 shift = (shift + 1) % 7;
             }
+            // the covers' bounce: a kick on each jump in the bass, settling back between beats
+            kick = Math.max(kick * 0.85, Math.min(1, Math.max(0, (b - prevBass) * 9)));
+            prevBass = b;
+            root.style.setProperty("--bass", kick.toFixed(3));
             bassAvg = bassAvg * 0.95 + b * 0.05;
 
             // the background glides slowly through every colour in turn
@@ -859,7 +883,7 @@
             btn.dataset.label = "party mode";
             clearTimeout(swapTimer);
             headerLinks.forEach((a) => a.classList.remove("icon-swap"));
-            ["--page", "--fg", "--icon-filter", "--blend"].forEach((v) => root.style.removeProperty(v));
+            ["--page", "--fg", "--icon-filter", "--blend", "--bass"].forEach((v) => root.style.removeProperty(v));
         }
 
         // only offer the party where the visualiser can actually run
