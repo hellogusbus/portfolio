@@ -153,6 +153,21 @@
             html.party .music-grid a, html.party .music-grid a:nth-child(even) { translate: none; scale: none; animation: none; }
         }
 
+        /* the track playing, centred in the header between the home blob and the menu icons */
+        .now-playing {
+            position: absolute; left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            max-width: calc(100% - 280px);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            text-align: center;
+            font-size: clamp(14px, 1.3vw, 18px); letter-spacing: -0.01em;
+            color: var(--fg, #000);
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.4s ease, color 0.6s ease;
+        }
+        html.party .now-playing.show { opacity: 1; }
+        @media (max-width: 600px) { .now-playing { max-width: calc(100% - 170px); font-size: 13px; } }
+
         /* the button only shows where the visualiser can run */
         .party-btn[hidden] { display: none; }
     </style>
@@ -600,7 +615,7 @@
          List the tracks in data-tracks, separated by commas, with each file next to music.html.
          Each party plays one of them at random, never the same as last time. -->
     <canvas class="party-canvas" aria-hidden="true" hidden></canvas>
-    <audio class="party-audio" preload="none" data-tracks="music.mp3, music2.mp3"></audio>
+    <audio class="party-audio" preload="none" data-tracks="Survival of the Thickest - Does it Offend You Yeah?.mp3, Space Bats Attack! - Space Bats Attack!.mp3"></audio>
 
 <script src="js/music-sort.js"></script>
 
@@ -872,6 +887,21 @@
             return track;
         }
 
+        // the track's name, from its file name: "Song name - Artist.mp3" shows as "Song name – Artist"
+        const header = document.querySelector("header");
+        const nowPlaying = document.createElement("div");
+        nowPlaying.className = "now-playing";
+        nowPlaying.setAttribute("aria-live", "polite");
+        if (header) {
+            if (getComputedStyle(header).position === "static") header.style.position = "relative";
+            header.appendChild(nowPlaying);
+        }
+        const trackName = (file) => {
+            let name = file.split("/").pop().replace(/\.[^.]+$/, "");
+            try { name = decodeURIComponent(name); } catch {}
+            return name.replace(/\s+-\s+/, " \u2013 ");
+        };
+
         function start() {
             on = true;
             setupAudio();
@@ -888,7 +918,10 @@
             btn.dataset.label = "end party";
             resize();
             lastFrame = 0;
-            audio.src = pickTrack();
+            const track = pickTrack();
+            audio.src = track;
+            nowPlaying.textContent = trackName(track);
+            nowPlaying.classList.add("show");
             audio.play().catch(() => {});   // started by the click, so browsers allow it
             raf = requestAnimationFrame(frame);
         }
@@ -898,6 +931,7 @@
             audio.pause();
             root.classList.remove("party");
             canvas.hidden = true;
+            nowPlaying.classList.remove("show");
             btn.setAttribute("aria-pressed", "false");
             btn.setAttribute("aria-label", "Party mode");
             btn.dataset.label = "party mode";
