@@ -919,7 +919,8 @@
             resize();
             lastFrame = 0;
             const track = pickTrack();
-            audio.src = track;
+            // encode the file name, so characters like ? # & in a song title don't break the address
+            audio.src = track.split("/").map(encodeURIComponent).join("/");
             nowPlaying.textContent = trackName(track);
             nowPlaying.classList.add("show");
             audio.play().catch(() => {});   // started by the click, so browsers allow it
