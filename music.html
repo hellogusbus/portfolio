@@ -23,7 +23,7 @@
         a:hover > .home-blob path, a:focus-visible > .home-blob path { stroke-width: 3; }
 
         /* the dice: an isometric cube whose faces change slowly, as if tumbling; click it for a random record */
-        .dice-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 0 18px; }
+        .dice-wrap { display: flex; justify-content: center; align-items: center; gap: 24px; margin: 0 0 18px; }
         .dice-btn {
             padding: 4px; border: 0; background: none; cursor: pointer;
             color: var(--fg, #000); border-radius: 10px; line-height: 0;
@@ -48,7 +48,7 @@
             color: var(--fg, #000);
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.2s ease, transform 0.2s ease;
+            transition: opacity 0.2s ease, transform 0.2s ease, color 0.6s ease;
         }
         @media (hover: hover) {
             .dice-btn:hover::after {
@@ -62,13 +62,54 @@
         .music-grid a.dice-picked { outline: 4px solid var(--fg, #000); outline-offset: 4px; }
 
         /* ── Party mode ─────────────────────────────────────────────── */
+        /* the disco ball button, beside the dice, with the same kind of hover label */
         .party-btn {
-            padding: 4px 2px; border: 0; background: none; cursor: pointer;
-            font: inherit; font-size: 13px; letter-spacing: 0;
-            color: var(--fg, #000);
+            position: relative; padding: 4px; border: 0; background: none; cursor: pointer;
+            color: var(--fg, #000); border-radius: 10px; line-height: 0;
         }
-        .party-btn[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.18em; }
         .party-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+        .disco { width: 52px; height: 52px; overflow: visible; }
+        .disco .outline { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+        .disco .grid { fill: none; stroke: currentColor; stroke-width: 1.5; }
+        .disco .sparkle { fill: currentColor; transform-box: fill-box; transform-origin: center; }
+        .disco .sparkle-2 { opacity: 0; }
+        .party-btn:hover .disco .outline { stroke-width: 3; }
+        /* while the party is on, a second sparkle appears and both twinkle */
+        .party-btn[aria-pressed="true"] .disco .sparkle-2 { opacity: 1; }
+        .party-btn[aria-pressed="true"] .disco .sparkle { animation: twinkle 1.4s ease-in-out infinite; }
+        .party-btn[aria-pressed="true"] .disco .sparkle-2 { animation-delay: 0.7s; }
+        @keyframes twinkle { 50% { transform: scale(0.45); } }
+        @media (prefers-reduced-motion: reduce) { .party-btn[aria-pressed="true"] .disco .sparkle { animation: none; } }
+        .party-btn::after {
+            content: attr(data-label);
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 8px);
+            transform: translate(-50%, 6px);
+            white-space: nowrap;
+            font-size: clamp(14px, 1.2vw, 18px);
+            line-height: 1.2;
+            letter-spacing: -0.01em;
+            color: var(--fg, #000);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease, color 0.6s ease;
+        }
+        @media (hover: hover) {
+            .party-btn:hover::after {
+                opacity: 1;
+                transform: translate(-50%, 0);
+                transition-delay: 0.2s;   /* how long to hover before it shows */
+            }
+        }
+        .party-btn:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+
+        /* black ↔ white changes fade rather than jump */
+        .dice-btn, .party-btn, .home-blob,
+        html.party body, html.party .sort-controls, html.party .sort-controls * { transition: color 0.6s ease; }
+        /* the header icons can't fade colour (they rely on blending), so they fade out, switch, and fade back */
+        html.party header .menu a { transition: opacity 0.25s ease; }
+        html.party header .menu a.icon-swap { opacity: 0 !important; }
 
         /* the visualiser fills the background behind everything */
         .party-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
@@ -118,7 +159,22 @@
                         <g class="face" data-face="right" transform="matrix(15.6 -9 0 18 24 24)"></g>
                     </svg>
                 </button>
-                <button class="party-btn" type="button" aria-pressed="false" hidden>Party mode</button>
+                <button class="party-btn" type="button" aria-pressed="false" aria-label="Party mode" data-label="party mode" hidden>
+                    <svg class="disco" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                        <defs><clipPath id="disco-clip"><circle cx="24" cy="24" r="14.5"/></clipPath></defs>
+                        <!-- the mirror tiles: curved lines of latitude and longitude, kept inside the ball -->
+                        <g class="grid" clip-path="url(#disco-clip)">
+                            <path d="M8 16.5 Q24 19.5 40 16.5 M8 24 Q24 27 40 24 M8 31.5 Q24 34.5 40 31.5"/>
+                            <ellipse cx="24" cy="24" rx="5.5" ry="15.5"/>
+                            <ellipse cx="24" cy="24" rx="11" ry="15.5"/>
+                        </g>
+                        <g class="outline">
+                            <circle cx="24" cy="24" r="15"/>
+                        </g>
+                        <path class="sparkle sparkle-1" d="M41.5 2.5 L42.6 6.4 L46.5 7.5 L42.6 8.6 L41.5 12.5 L40.4 8.6 L36.5 7.5 L40.4 6.4 Z"/>
+                        <path class="sparkle sparkle-2" d="M6.5 37 L7.4 40.1 L10.5 41 L7.4 41.9 L6.5 45 L5.6 41.9 L2.5 41 L5.6 40.1 Z"/>
+                    </svg>
+                </button>
             </div>
             <div class="sort-controls">
     <label>Sort by:</label>
@@ -569,14 +625,30 @@
         }
         const band = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += bins[i]; return s / ((b - a) * 255); };
 
-        function applyColour(i) {
+        // text and line icons fade by themselves (a CSS transition on their colour);
+        // the header picture icons fade out, switch to the other look, then fade back in
+        const headerLinks = document.querySelectorAll("header .menu a");
+        let iconsLight = null, swapTimer = 0;
+        function setIcons(light, fade) {
+            const apply = () => {
+                root.style.setProperty("--icon-filter", light ? "invert(1)" : "none");
+                root.style.setProperty("--blend", light ? "screen" : "multiply");
+            };
+            clearTimeout(swapTimer);
+            if (!fade) { apply(); headerLinks.forEach((a) => a.classList.remove("icon-swap")); return; }
+            headerLinks.forEach((a) => a.classList.add("icon-swap"));
+            swapTimer = setTimeout(() => {
+                apply();
+                headerLinks.forEach((a) => a.classList.remove("icon-swap"));
+            }, 260);
+        }
+        function applyColour(i, fade = true) {
             idx = i;
             const { bg: [r, g, b], fg } = COLOURS[i];
             const light = fg === "#ffffff";
             root.style.setProperty("--page", `rgb(${r}, ${g}, ${b})`);
             root.style.setProperty("--fg", fg);
-            root.style.setProperty("--icon-filter", light ? "invert(1)" : "none");
-            root.style.setProperty("--blend", light ? "screen" : "multiply");
+            if (light !== iconsLight) { iconsLight = light; setIcons(light, fade); }
         }
 
         /* ---------- the liquid contour field (WebGL) ---------- */
@@ -762,12 +834,14 @@
             if (ac && ac.state !== "running") ac.resume().catch(() => {});
             // start on a random colour, then glide on through the rest
             cycle = Math.floor(Math.random() * COLOURS.length);
-            applyColour(cycle);
+            iconsLight = null;
+            applyColour(cycle, false);
             for (let c = 0; c < 3; c++) shownBg[c] = COLOURS[idx].bg[c];
             root.classList.add("party");
             canvas.hidden = false;
             btn.setAttribute("aria-pressed", "true");
-            btn.textContent = "End party";
+            btn.setAttribute("aria-label", "End party");
+            btn.dataset.label = "end party";
             resize();
             lastFrame = 0;
             audio.currentTime = 0;
@@ -781,7 +855,10 @@
             root.classList.remove("party");
             canvas.hidden = true;
             btn.setAttribute("aria-pressed", "false");
-            btn.textContent = "Party mode";
+            btn.setAttribute("aria-label", "Party mode");
+            btn.dataset.label = "party mode";
+            clearTimeout(swapTimer);
+            headerLinks.forEach((a) => a.classList.remove("icon-swap"));
             ["--page", "--fg", "--icon-filter", "--blend"].forEach((v) => root.style.removeProperty(v));
         }
 
