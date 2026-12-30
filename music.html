@@ -166,7 +166,16 @@
             transition: opacity 0.4s ease, color 0.6s ease;
         }
         html.party .now-playing.show { opacity: 1; }
-        @media (max-width: 600px) { .now-playing { max-width: calc(100% - 170px); font-size: 13px; } }
+        /* on smaller screens there isn't room between the blob and the icons, so it sits just below them */
+        @media (max-width: 760px) {
+            .now-playing {
+                top: calc(100% + 4px);
+                transform: translate(-50%, 0);
+                width: calc(100% - 40px);
+                max-width: none;
+                font-size: 14px;
+            }
+        }
 
         /* the button only shows where the visualiser can run */
         .party-btn[hidden] { display: none; }
