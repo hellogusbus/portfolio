@@ -127,23 +127,30 @@
         html.party header .menu a:hover, html.party header .menu a:focus-visible { background: transparent; }
         html.party header img { filter: var(--icon-filter); }
         /* the covers dance: each sways from side to side, out of step with its neighbours,
-           and they all bounce up and swell a little with the bass (--bass is set every frame) */
+           and they all bounce up and swell a little with the bass (--bass is set every frame).
+           The movement is on the link, so the cover, its white backing and any outline move as one. */
         html.party .music-grid a {
-            transform: translateY(calc(var(--bass, 0) * -9px)) scale(calc(1 + var(--bass, 0) * 0.06));
+            background: #fff;                                 /* nothing see-through over the visualiser */
+            translate: 0 calc(var(--bass, 0) * -9px);
+            scale: calc(1 + var(--bass, 0) * 0.06);
+            animation: sway 1.6s ease-in-out infinite;
+            transform-origin: 50% 90%;
             will-change: transform;
         }
         html.party .music-grid a:nth-child(even) {
-            transform: translateY(calc(var(--bass, 0) * -6px)) scale(calc(1 + var(--bass, 0) * 0.04));
+            translate: 0 calc(var(--bass, 0) * -6px);
+            scale: calc(1 + var(--bass, 0) * 0.04);
+            animation-direction: reverse;
         }
-        html.party .music-grid img { animation: sway 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
-        html.party .music-grid a:nth-child(even) img { animation-direction: reverse; }
-        html.party .music-grid a:nth-child(3n+1) img { animation-delay: -0.4s; }
-        html.party .music-grid a:nth-child(3n+2) img { animation-delay: -0.9s; }
-        html.party .music-grid a:nth-child(5n) img { animation-duration: 1.9s; }
-        @keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+        html.party .music-grid a:nth-child(3n+1) { animation-delay: -0.4s; }
+        html.party .music-grid a:nth-child(3n+2) { animation-delay: -0.9s; }
+        html.party .music-grid a:nth-child(5n) { animation-duration: 1.9s; }
+        @keyframes sway { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
+        /* a hover fade dims the picture towards its white backing, rather than letting the visualiser show through */
+        html.party .music-grid a:hover { opacity: 1; }
+        html.party .music-grid a:hover img { opacity: 0.75; }
         @media (prefers-reduced-motion: reduce) {
-            html.party .music-grid a, html.party .music-grid a:nth-child(even) { transform: none; }
-            html.party .music-grid img { animation: none; }
+            html.party .music-grid a, html.party .music-grid a:nth-child(even) { translate: none; scale: none; animation: none; }
         }
 
         /* the button only shows where the visualiser can run */
@@ -589,9 +596,11 @@
         </div>
     </main>
 
-    <!-- Party mode: the visualiser and the track (put music.mp3 next to music.html) -->
+    <!-- Party mode: the visualiser and the tracks.
+         List the tracks in data-tracks, separated by commas, with each file next to music.html.
+         Each party plays one of them at random, never the same as last time. -->
     <canvas class="party-canvas" aria-hidden="true" hidden></canvas>
-    <audio class="party-audio" src="music.mp3" preload="none"></audio>
+    <audio class="party-audio" preload="none" data-tracks="music.mp3, music2.mp3"></audio>
 
 <script src="js/music-sort.js"></script>
 
@@ -852,6 +861,17 @@
             raf = requestAnimationFrame(frame);
         }
 
+        // pick a track at random, never the one played last time (remembered between visits)
+        const TRACKS = (audio.dataset.tracks || "music.mp3").split(",").map((t) => t.trim()).filter(Boolean);
+        function pickTrack() {
+            let last = null;
+            try { last = localStorage.getItem("party-last-track"); } catch {}
+            const choices = TRACKS.length > 1 ? TRACKS.filter((t) => t !== last) : TRACKS;
+            const track = choices[Math.floor(Math.random() * choices.length)];
+            try { localStorage.setItem("party-last-track", track); } catch {}
+            return track;
+        }
+
         function start() {
             on = true;
             setupAudio();
@@ -868,7 +888,7 @@
             btn.dataset.label = "end party";
             resize();
             lastFrame = 0;
-            audio.currentTime = 0;
+            audio.src = pickTrack();
             audio.play().catch(() => {});   // started by the click, so browsers allow it
             raf = requestAnimationFrame(frame);
         }
@@ -893,7 +913,7 @@
         btn.hidden = false;
 
         btn.addEventListener("click", () => (on ? stop() : start()));
-        // the party ends by itself when the track finishes
+        // the party ends by itself when its one track finishes
         audio.addEventListener("ended", () => { if (on) stop(); });
         addEventListener("resize", () => { if (on) resize(); });
         document.addEventListener("keydown", (e) => { if (e.key === "Escape" && on) stop(); });
