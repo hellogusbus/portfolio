@@ -43,33 +43,24 @@
             z-index: 100;
         }
 
-        header h1 {
-            font-size: 24px;
-            font-weight: normal;
-        }
+        header h1 { font-size: 0; line-height: 0; }
+        header h1 a { display: block; }
 
-        header h1 a {
-            color: #333;
-            text-decoration: none;
+        /* home link: a small wobbling blob, like the one on the homepage */
+        .home-blob { display: block; width: 52px; height: 52px; overflow: visible; color: #000; }
+        .home-blob path {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.4;
+            stroke-linecap: round;
+            stroke-dasharray: 5 2.6 2 2.6 7 2.6 3 4.5;
         }
+        a:hover > .home-blob path, a:focus-visible > .home-blob path { stroke-width: 3; }
 
-        nav {
-            display: flex;
-            gap: 30px;
-        }
-
-        nav a {
-            color: #999;
-            text-decoration: none;
-            font-size: 14px;
-            letter-spacing: 0.5px;
-            transition: color 0.3s;
-        }
-
-        nav a:hover,
-        nav a.active {
-            color: #333;
-        }
+        /* the menu icons, as on the other pages */
+        header .menu { display: flex; align-items: center; gap: 30px; }
+        header .menu a { display: block; line-height: 0; }
+        header .menu img { display: block; width: 40px; height: 40px; }
 
         /* ── CV Layout ── */
         .cv-page {
@@ -437,31 +428,6 @@
             gap: 24px;
         }
 
-        .download-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-family: 'Helvetica', sans-serif;
-            font-size: 13px;
-            color: #333;
-            border: 1px solid #333;
-            padding: 10px 22px;
-            letter-spacing: 0.5px;
-            transition: background 0.2s, color 0.2s;
-            cursor: pointer;
-            text-decoration: none;
-        }
-
-        .download-btn:hover {
-            background: #333;
-            color: white;
-            opacity: 1;
-        }
-
-        .download-btn svg {
-            width: 14px;
-            height: 14px;
-        }
 
         .location-tag {
             font-size: 12px;
@@ -520,10 +486,14 @@
 <body>
 
 <header>
-    <h1><a href="/">Angus McBryde</a></h1>
-    <nav>
-        <a href="/about">About</a>
-        <a href="/cv" class="active">CV</a>
+    <h1><a href="/" aria-label="Angus McBryde Home"><svg class="home-blob" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d=""/></svg></a></h1>
+    <nav class="menu" aria-label="Main navigation">
+        <a href="/work" aria-label="Work">
+            <img src="images/icon-work.webp" alt="Work" width="40" height="40">
+        </a>
+        <a href="/about" aria-label="About">
+            <img src="images/icon-about.webp" alt="About" width="40" height="40">
+        </a>
     </nav>
 </header>
 
@@ -542,8 +512,6 @@
 
             <div class="cv-contact">
                 <a href="mailto:hello.angus@pm.me">hello.angus@pm.me</a>
-                <span class="dot"></span>
-                <a href="tel:+447380248111">+44 7 380 248 111</a>
                 <span class="dot"></span>
                 <a href="https://linkedin.com" target="_blank">LinkedIn</a>
                 <span class="dot"></span>
@@ -700,14 +668,6 @@
 
     <!-- Download -->
     <div class="download-section fade-up">
-        <a class="download-btn" href="McBryde_CV_2026.pdf" download>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            Download PDF
-        </a>
         <span class="location-tag">UK &nbsp;·&nbsp; AU &nbsp;·&nbsp; NZ</span>
     </div>
 
@@ -747,6 +707,29 @@
         fadeEls.forEach(el => el.classList.add('visible'));
     }
 </script>
+    <script>
+    // the home blob wobbles slowly, with the same harmonics as the homepage
+    (() => {
+        const path = document.querySelector(".home-blob path");
+        if (!path) return;
+        const WOBBLE = [[2, 0.1, 1.3, 0.36], [3, 0.07, 4.1, -0.3], [4, 0.04, 2.2, 0.5], [5, 0.024, 5.5, -0.6], [7, 0.01, 0.7, 0.85]];
+        const R = 15, C = 24, N = 64;
+        const still = matchMedia("(prefers-reduced-motion: reduce)");
+        function draw(now) {
+            const t = now / 1000;
+            let d = "";
+            for (let i = 0; i < N; i++) {
+                const th = (i / N) * Math.PI * 2;
+                let r = 1;
+                for (const [k, a, p, s] of WOBBLE) r += a * Math.sin(k * th + p + s * t);
+                d += (i ? " L" : "M") + (C + Math.cos(th) * R * r).toFixed(2) + "," + (C + Math.sin(th) * R * r).toFixed(2);
+            }
+            path.setAttribute("d", d + "Z");
+            if (!still.matches) requestAnimationFrame(draw);
+        }
+        draw(0);
+    })();
+    </script>
 <script data-goatcounter="https://hellogusbus.goatcounter.com/count"
             async src="//gc.zgo.at/count.js"></script>
 </body>
